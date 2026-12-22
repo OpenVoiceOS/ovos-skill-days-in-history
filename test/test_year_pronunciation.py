@@ -28,6 +28,7 @@ def _make_fake(monkeypatch, dialog_line, isfile=True):
     fake.get_date = MagicMock(return_value=datetime.date(2020, 2, 3))
     fake.speak_dialog = MagicMock()
     fake.pronounce_year = TodayInHistory.pronounce_year
+    fake._day_dialog_exists = lambda dialog: TodayInHistory._day_dialog_exists(fake, dialog)
 
     captured = {}
 
@@ -37,12 +38,6 @@ def _make_fake(monkeypatch, dialog_line, isfile=True):
         captured["spoken"] = render_callback(dialog_line, fake.lang) if render_callback else dialog_line
 
     fake._speak_dialog_safe = fake_speak_dialog_safe
-
-    # The reading handlers announce the date before the first event. This
-    # module is about the YEAR the event line carries, so the announcement is
-    # recorded and stepped over rather than asserted here; the date itself is
-    # covered by `test_date_announcement.py`.
-    fake._announce_date = MagicMock()
 
     monkeypatch.setattr(skill_module.os.path, "isfile", lambda *_a, **_k: isfile)
 

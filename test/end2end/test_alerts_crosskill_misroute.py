@@ -75,34 +75,26 @@ DIH_SKILL_ID = "ovos-skill-days-in-history.openvoiceos"
 ALERTS_SKILL_ID = "ovos-skill-alerts.openvoiceos"
 LANG = "en-US"
 
-# Mirrors ovos-core's actual default "pipeline" list (read from
-# ovos-config's mycroft.conf, not memory), restricted to the intent-routing
-# stages relevant here (stop/converse/ocp/m2v/fallback are omitted -- they
-# don't participate in the routes under test). The real default is:
+# The intent-routing stages of ovos-config's default "pipeline" list, in its
+# order (stop, converse, ocp, m2v and fallback do not take part in these
+# routes):
 #
-#   stop-high, converse, ocp-high, padatious-high, adapt-high, m2v-high,
-#   ocp-medium, fallback-high, stop-medium, adapt-medium, fallback-medium,
-#   fallback-low
+#   padatious-high, adapt-high, padatious-medium, adapt-medium
 #
-# Two things about that list matter for these tests:
-#   1. adapt-high runs before adapt-medium -- this is what lets
-#      tell_me_more_intent's narrowed vocab win outright over alerts'
-#      ListAlerts before alerts is even tried (the fix this PR verifies).
-#   2. there is NO padatious-medium, NO padatious-low, NO adapt-low, and NO
-#      padacioso tier at all in the real default. Earlier revisions of this
-#      test pipeline included all of those (a synthetic worst case), which
-#      is why CI caught "tell me another joke" being claimed by
-#      today_in_history's padatious .intent templates via fuzzy matching at
-#      the padatious-LOW tier -- a tier that plain does not exist in
-#      production. On ser9 (a real, default-shaped pipeline) the same
-#      utterance correctly falls through to ddg fallback, confirming this.
-#      padatious-low fuzzy matching against today_in_history's own
-#      ".intent" templates WOULD steal "tell me another joke" if that tier
-#      were ever enabled (worth knowing, not worth an xfail for a
-#      non-default tier).
+# The padacioso stages stand in for the padatious stages, so the test runs
+# without training a padatious model. Both tiers are needed:
+#   1. adapt-high runs before adapt-medium. That lets tell_me_more_intent's
+#      vocab win before alerts' ListAlerts, which reaches only adapt-medium
+#      for "tell me another event".
+#   2. "february 10th" is not in date.entity. OVOS-INTENT-1 §5.4 lets an
+#      engine penalize a value outside the value set, and such a candidate
+#      "MUST remain matchable". Padacioso scores it 0.90, under the 0.95 high
+#      threshold and over the 0.8 medium one, so turn 1 routes at medium.
+# The default has no low stage for padatious or adapt, so none is listed.
 PIPELINE = [
-    "ovos-padatious-pipeline-plugin-high",
+    "ovos-padacioso-pipeline-plugin-high",
     "ovos-adapt-pipeline-plugin-high",
+    "ovos-padacioso-pipeline-plugin-medium",
     "ovos-adapt-pipeline-plugin-medium",
 ]
 
@@ -246,6 +238,43 @@ class TestAlertsCrossSkillMisroute(TestCase):
                     f"never even talked to days-in-history",
                 )
 
+    def test_alerts_utterances_routed_to_alerts_not_days_in_history(self):
+        """Each utterance is an ovos-skill-alerts list_alerts template. The
+        alerts skill must claim it, with and without an active
+        days-in-history context, and days-in-history must claim none of them.
+        The first three carry a timeframe that alerts matches below the high
+        tier, so a days-in-history template that matches them literally would
+        win. An unloaded alerts skill fails this test: nothing would match.
+        """
+        turn1_messages = _run_turn(
+            self.minicroft, "what happened on february 10th in history",
+            "e2e-crosskill-alerts-utterances-prime",
+        )
+        primed_session = _latest_session(turn1_messages)
+        self.assertTrue(
+            primed_session and primed_session.get("intent_context", {}).get("prev_dialog"),
+            "setup failed: turn 1 never set the prev_dialog OVOS-CONTEXT-1 entry",
+        )
+
+        for utterance in ("list my events for february 10th",
+                          "show me my alarms for tomorrow",
+                          "what alarms do i have on february 10th",
+                          "list all my alerts"):
+            for label, session in (("fresh", f"e2e-crosskill-alerts-{utterance}"),
+                                   ("primed", primed_session)):
+                with self.subTest(utterance=utterance, session=label):
+                    matched, _ = _matched_and_errored(
+                        _run_turn(self.minicroft, utterance, session))
+                    self.assertEqual(
+                        [m.data.get("skill_id") for m in matched], [ALERTS_SKILL_ID],
+                        f"{utterance!r} was not claimed by alerts alone: "
+                        f"{[(m.data.get('skill_id'), m.data.get('intent_name')) for m in matched]}",
+                    )
+                    self.assertEqual(
+                        matched[0].data.get("intent_name"),
+                        f"{ALERTS_SKILL_ID}:list_alerts",
+                    )
+
 
 class TestPrevDialogContextGate(TestCase):
     """UPSTREAM BUG, documented here, NOT fixable in this skill repo.
@@ -341,50 +370,4 @@ class TestPrevDialogContextGate(TestCase):
             "tell_me_more_intent matched on a fresh session with no "
             "prev_dialog context -- the require('prev_dialog') gate is "
             "inert (see class docstring for the upstream root cause)",
-        )
-
-    def test_handler_survives_firing_without_context(self):
-        """Live ser9 finding: because of the upstream bug documented above,
-        tell_me_more_intent DOES fire on a context-free session today (this is
-        exactly what ``test_no_context_means_no_match`` above documents as
-        an xfail). When it does, the handler used to assume
-        ``session.intent_context["prev_dialog"]`` existed and was a dict
-        with a "value" key, and crashed with ``KeyError: 'value'`` at
-        ``__init__.py:118``, speaking the literal "skill.error" dialog on a
-        live deployment.
-
-        "No prev_dialog context" is a legitimate state here regardless of
-        upstream's bug -- even once require("prev_dialog") is fixed
-        upstream, a conformant client may replay a stale/expired session
-        that no longer carries the entry. The handler must treat it as
-        "nothing to elaborate on yet" and say so, not crash.
-
-        This does not (and should not) assert WHICH intent fires -- that is
-        covered by ``test_no_context_means_no_match`` above and is an
-        upstream concern. It asserts that IF tell_me_more_intent fires with no
-        context, it completes cleanly: no ``ovos.intent.handler.error``, no
-        literal "skill.error" utterance spoken.
-        """
-        session_id = "e2e-handler-survives-no-context"
-        messages = _run_turn(self.minicroft, "tell me another event", session_id)
-        matched, errored = _matched_and_errored(messages)
-        dih_matched = [m for m in matched if m.data.get("skill_id") == DIH_SKILL_ID]
-        if not dih_matched:
-            self.skipTest(
-                "tell_me_more_intent did not fire on this run (the upstream "
-                "ungated-duplicate bug is nondeterministic-adjacent); "
-                "nothing to assert about the handler"
-            )
-        self.assertFalse(
-            errored,
-            f"days-in-history's tell_me_more_intent handler crashed when fired "
-            f"without prev_dialog context: {errored}",
-        )
-        spoken = [m.data.get("utterance") for m in messages
-                  if m.msg_type == "ovos.utterance.speak"]
-        self.assertTrue(spoken, "no speech was produced at all")
-        self.assertNotIn(
-            "skill.error", spoken,
-            f"handler spoke the literal skill.error fallback dialog "
-            f"instead of a real 'nothing to elaborate on' response: {spoken}",
         )

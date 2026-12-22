@@ -1,8 +1,12 @@
 import datetime
+import glob
 import os.path
 import random
+import re
+from fractions import Fraction
 from typing import Callable, Optional
 
+from numtag import Reason, tag_numbers
 from ovos_bus_client.session import SessionManager
 from ovos_date_parser import extract_datetime, nice_date, nice_year
 from ovos_spec_tools import MalformedTemplate
@@ -11,10 +15,15 @@ from ovos_utils.log import LOG
 from ovos_utils.process_utils import RuntimeRequirements
 from ovos_utils.time import now_local
 from ovos_workshop.decorators import intent_handler
+from ovos_workshop.resource_files import locate_lang_directories
 from ovos_workshop.skills.ovos import OVOSSkill
 
 
 class TodayInHistory(OVOSSkill):
+    # {lang: {year: [(month, day, line)]}}, built from the day_*_events dialogs on first use
+    _year_index = {}
+    _era_re = None
+
     @classproperty
     def runtime_requirements(self):
         return RuntimeRequirements(
@@ -86,35 +95,33 @@ class TodayInHistory(OVOSSkill):
                     LOG.warning(f"render_callback failed on raw fallback line: {cb_err}")
             self.speak(raw)
 
-    def _announce_date(self, date) -> None:
-        """Speak the date the answer is about, before the first event.
+    def _day_dialog_exists(self, dialog: str) -> bool:
+        """Whether the locale directory the loader binds ships this per-day dialog.
 
-        A native de-DE speaker reported the answer as unverifiable: the
-        `.dialog` lines carry the YEAR only ("1066 - William der Eroberer
-        ..."), so a listener who asked for "gestern" is never told which day
-        was actually read. The day and the month are known -- `get_date`
-        already has them -- they were simply never spoken.
-
-        `date_intro.dialog` is the carrier, and `nice_date` localises the
-        date inside it. It ships for en-US and de-DE only. A locale that has
-        not shipped the file stays exactly as it was -- silent, not speaking
-        a bare resource name -- so the other thirteen locales are untouched
-        until a native speaker writes their line. A slot-only `{date}` file
-        was tried first and is not allowed: `ovos-spec-lint` refuses a
-        template with no literal word.
+        For a missing resource the renderer returns the key, so `speak_dialog`
+        would read "day_25_month_9_births" aloud. `kab` ships the births and
+        deaths intents and no per-day files. The directory is resolved with
+        `locate_lang_directories`, because `self.lang` may be a bare subtag such
+        as `en` or `pt` that is no directory name, and only the first match
+        counts, because that is the one the loader reads from.
         """
-        path = self.find_resource("date_intro.dialog", "dialog")
-        if not path or not os.path.isfile(path):
-            return
-        self.speak_dialog("date_intro",
-                          {"date": nice_date(date, lang=self.lang)})
+        directories = locate_lang_directories(self.lang, os.path.dirname(__file__))
+        return bool(directories) and os.path.isfile(
+            os.path.join(directories[0], f"{dialog}.dialog"))
 
-    def _dialog_lines(self, dialog: str) -> list:
+    def _data_lang(self) -> str:
+        """Language of the event data: the user's language when it ships the
+        per-day dialogs, else en-US."""
+        if self.find_resource("day_1_month_1_events.dialog", "dialog"):
+            return self.lang
+        return "en-US"
+
+    def _dialog_lines(self, dialog: str, lang: Optional[str] = None) -> list:
         """Return the candidate lines of a `.dialog` resource, or `[]` if
         it can't be found -- used by the tell-me-more follow-up to pick an
         as-yet-unspoken line instead of the random-per-call choice
         `speak_dialog` makes internally."""
-        path = self.find_resource(f"{dialog}.dialog", "dialog")
+        path = self.find_resource(f"{dialog}.dialog", "dialog", lang)
         if not path or not os.path.isfile(path):
             return []
         with open(path, encoding="utf-8") as f:
@@ -125,12 +132,10 @@ class TodayInHistory(OVOSSkill):
     def handle_deaths_intent(self, message):
         date = self.get_date(message)
         dialog = f"day_{date.day}_month_{date.month}_deaths"
-        event = f"{os.path.dirname(__file__)}/locale/{self.lang}/{dialog}.dialog"
-        if not os.path.isfile(event):
+        if not self._day_dialog_exists(dialog):
             self.speak_dialog("unknown_date")
             SessionManager.get(message).remove_intent_context("prev_dialog", scope="shared")
         else:
-            self._announce_date(date)
             self._speak_dialog_safe(dialog, render_callback=self.pronounce_year)
             SessionManager.get(message).set_intent_context(
                 "prev_dialog", {"value": dialog, "seen": []},
@@ -160,11 +165,99 @@ class TodayInHistory(OVOSSkill):
             LOG.error(f"Failed to parse year from dialog: {dialog} - {str(e)}")
         return dialog
         
+    @classmethod
+    def _era_pattern(cls) -> str:
+        """Regex for the before-Christ abbreviations of the shipped locales.
+
+        The event data marks a year before Christ with an abbreviation between
+        the number and the text, in the language of the data. The same words
+        list the era of a question in year_bc.voc.
+        """
+        if cls._era_re is None:
+            eras = set()
+            for path in glob.glob(os.path.join(os.path.dirname(__file__), "locale", "*", "year_bc.voc")):
+                with open(path, encoding="utf-8") as f:
+                    for entry in f:
+                        entry = re.sub(r"\s*([.-])\s*", r"\1", entry.strip().casefold())
+                        if entry and " " not in entry:
+                            eras.add(entry)
+            cls._era_re = "|".join(
+                re.escape(era).replace(r"\.", r"\.\s*") for era in sorted(eras, key=len, reverse=True))
+        return cls._era_re
+
+    def _events_by_year(self) -> dict:
+        """{year: [(month, day, "YEAR - text")]}, a year before Christ as a negative number."""
+        lang = self._data_lang()
+        if lang not in self._year_index:
+            line_start = re.compile(
+                rf"(\d{{1,4}})(?:\s+(?P<era>{self._era_pattern()})(?![^\W\d_]))?(?:\s*\[\d+\])?"
+                r"(?:\s*[-\u2013:]\s*|\s+)(?P<text>.+)", re.IGNORECASE)
+            index = {}
+            for month in range(1, 13):
+                for day in range(1, 32):
+                    for line in self._dialog_lines(f"day_{day}_month_{month}_events", lang):
+                        match = line_start.match(line)
+                        if match:
+                            number = int(match.group(1))
+                            era = " BC" if match.group("era") else ""
+                            year = -number if era else number
+                            index.setdefault(year, []).append((month, day, f"{number}{era} - {match.group('text')}"))
+            self._year_index[lang] = index
+        return self._year_index[lang]
+
+    def _get_year(self, message):
+        """The year asked for, or None when the utterance names no whole number."""
+        values = [entry["value"] for entry in message.data.get("typed_slots", {}).get("number", [])
+                  if entry.get("name") == "year"]
+        if not values:
+            text = message.data["utterance"]
+            # a lone article ("uma curiosidade") is no number
+            mentions = [m for m in tag_numbers(text, self.lang)
+                        if Reason.ARTICLE not in m.reasons]
+            values = [Fraction(m.value) for m in mentions]
+            if len(mentions) == 2:
+                between = text[mentions[0].char_span[1]:mentions[1].char_span[0]].strip()
+                if (not between and 0 < values[0] < 100 and 10 <= values[1] < 100) or \
+                        (10 <= values[0] < 100 and 1 <= values[1] < 10 and between
+                         and self.voc_match(between, "year_oh")):
+                    values = [values[0] * 100 + values[1]]  # "fourteen ninety two", "nineteen oh five"
+        if len(values) != 1 or not float(values[0]).is_integer():
+            return None
+        return int(values[0])
+
+    @intent_handler("year_in_history.intent")
+    def handle_year_in_history_intent(self, message):
+        year = self._get_year(message)
+        # the utterance normalizer spaces out dots: "v . chr" for "v. Chr."
+        utterance = re.sub(r"\s*([.-])\s*", r"\1", message.data["utterance"])
+        if year is not None and self.voc_match(utterance, "year_bc"):
+            year = -year
+        events = self._events_by_year().get(year)
+        if not events:
+            self.speak_dialog("no_events_for_year")
+            return
+        month, day, line = random.choice(events)
+        lang = self._data_lang()
+        # nice_date drops the year when `now` shares it and says "today",
+        # "tomorrow" or "yesterday" for a neighbouring day, so `now` sits in
+        # the event's year, six months away and at least two days apart
+        # from the event's day.
+        # a date has no year before Christ; 2000 is a leap year, so 29 February exists
+        calendar_year = 2000 if year < 0 else year
+        reference = datetime.datetime(calendar_year, (month + 5) % 12 + 1, 1 if day > 3 else 15)
+        date = nice_date(datetime.datetime(calendar_year, month, day), lang=lang,
+                         now=reference, include_weekday=False)
+        spoken = self.pronounce_year(line, lang).replace(" - ", ": ", 1)
+        self.speak(f"{date}, {spoken}")
+
     @intent_handler("births_in_history.intent")
     def handle_births_intent(self, message):
         date = self.get_date(message)
         dialog = f"day_{date.day}_month_{date.month}_births"
-        self._announce_date(date)
+        if not self._day_dialog_exists(dialog):
+            self.speak_dialog("unknown_date")
+            SessionManager.get(message).remove_intent_context("prev_dialog", scope="shared")
+            return
         self._speak_dialog_safe(dialog, render_callback=self.pronounce_year)
         SessionManager.get(message).set_intent_context(
             "prev_dialog", {"value": dialog, "seen": []},
@@ -174,8 +267,15 @@ class TodayInHistory(OVOSSkill):
     def handle_today_in_history_intent(self, message):
         date = self.get_date(message)
         dialog = f"day_{date.day}_month_{date.month}_events"
-        self._announce_date(date)
-        self._speak_dialog_safe(dialog, render_callback=self.pronounce_year)
+        lang = self._data_lang()
+        if lang != self.lang:
+            lines = self._dialog_lines(dialog, lang)
+            if not lines:
+                self.speak_dialog("unknown_date")
+                return
+            self.speak(self.pronounce_year(random.choice(lines), lang))
+        else:
+            self._speak_dialog_safe(dialog, render_callback=self.pronounce_year)
         SessionManager.get(message).set_intent_context(
             "prev_dialog", {"value": dialog, "seen": []},
             scope="shared", turns_remaining=3)
@@ -209,14 +309,15 @@ class TodayInHistory(OVOSSkill):
         state = entry["value"] if isinstance(entry, dict) else None
         dialog = state.get("value") if isinstance(state, dict) else None
         seen = state.get("seen", []) if isinstance(state, dict) else []
-        unspoken = [line for line in self._dialog_lines(dialog) if line not in seen] \
+        lang = self._data_lang()
+        unspoken = [line for line in self._dialog_lines(dialog, lang) if line not in seen] \
             if dialog else []
         if not unspoken:
             self.speak_dialog("thats_all")
             session.remove_intent_context("prev_dialog", scope="shared")
         else:
             line = random.choice(unspoken)
-            rendered = self.pronounce_year(line, self.lang)
+            rendered = self.pronounce_year(line, lang)
             self.speak(rendered)
             session.set_intent_context(
                 "prev_dialog", {"value": dialog, "seen": seen + [line]},

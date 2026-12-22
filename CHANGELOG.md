@@ -1,5 +1,101 @@
 # Changelog
 
+## [0.10.4a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.4a1) (2026-11-16)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.3a1...0.10.4a1)
+
+**Merged pull requests:**
+
+- fix: read the asked year with numtag [\#167](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/167) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.10.3a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.3a1) (2026-11-16)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.2a2...0.10.3a1)
+
+**Merged pull requests:**
+
+- fix: pt-PT date tests follow the lower-case month and ordinal first day [\#168](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/168) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.10.2a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.2a2) (2026-10-29)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.2a1...0.10.2a2)
+
+**Merged pull requests:**
+
+- test: install ovos-skill-alerts in the test extra and assert alerts routing [\#165](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/165) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.10.2a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.2a1) (2026-10-29)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.1a3...0.10.2a1)
+
+**Merged pull requests:**
+
+- fix: guard births against a missing day dialog and resolve the locale directory as the loader does [\#161](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/161) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.10.1a3](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.1a3) (2026-10-29)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.1a2...0.10.1a3)
+
+**Merged pull requests:**
+
+- test: route the cross-skill turn 1 through the default medium tier [\#162](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/162) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.10.1a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.1a2) (2026-10-29)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.1a1...0.10.1a2)
+
+**Merged pull requests:**
+
+- test: run the end2end suite on the m2v prototype pipeline [\#158](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/158) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.10.1a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.1a1) (2026-10-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.0a1...0.10.1a1)
+
+**Merged pull requests:**
+
+- fix: index the pt-BR 1954 bus line as AD and the sv-SE year 65 line [\#156](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/156) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.10.0a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.0a1) (2026-10-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.9.3a3...0.10.0a1)
+
+**Merged pull requests:**
+
+- feat: answer year questions and own date questions in days-in-history [\#154](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/154) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.9.3a3](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.9.3a3) (2026-10-13)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.9.3a2...0.9.3a3)
+
+**Merged pull requests:**
+
+- test: natural golden rows and an m2v gate for every locale [\#152](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/152) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.9.3a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.9.3a2) (2026-10-01)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.9.3a1...0.9.3a2)
+
+**Merged pull requests:**
+
+- test: golden utterances for every intent in every shipped locale [\#150](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/150) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.9.3a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.9.3a1) (2026-09-29)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.9.2a1...0.9.3a1)
+
+**Merged pull requests:**
+
+- fix\(locale\): es-CO ships the separator row the per-day dialogs need [\#148](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/148) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.9.2a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.9.2a1) (2026-09-28)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.9.1a2...0.9.2a1)
+
+**Merged pull requests:**
+
+- fix\(locale\): nl-NL births misses a word order deaths has, and three rows say a date [\#144](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/144) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.9.1a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.9.1a2) (2026-09-28)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.9.1a1...0.9.1a2)
@@ -192,7 +288,6 @@
 **Merged pull requests:**
 
 - fix\(da-DK\): restore {day} placeholder, add missing date-specific intent templates [\#81](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/81) ([JarbasAl](https://github.com/JarbasAl))
-- fix\(da-DK\): restore {day} placeholder, add missing date-specific intent templates [\#58](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/58) ([andlo](https://github.com/andlo))
 
 ## [0.3.16a5](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.16a5) (2026-09-08)
 
@@ -262,67 +357,33 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.12a7...0.3.13a1)
 
-**Merged pull requests:**
-
-- fix: TellMeMoreIntent KeyError\('prev\_dialog'\) crash [\#63](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/63) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.3.12a7](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.12a7) (2026-08-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.12a6...0.3.12a7)
-
-**Merged pull requests:**
-
-- test: add golden-utterance e2e suite \(en-US\); fix stale .intent assertion [\#61](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/61) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.3.12a6](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.12a6) (2026-08-01)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.12a5...0.3.12a6)
 
-**Merged pull requests:**
-
-- docs: rewrite README in Simplified Technical English [\#59](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/59) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.3.12a5](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.12a5) (2026-07-12)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.12a4...0.3.12a5)
-
-**Merged pull requests:**
-
-- fix: allow ovos-workshop 9.x [\#56](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/56) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.3.12a4](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.12a4) (2026-07-03)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.12a3...0.3.12a4)
 
-**Merged pull requests:**
-
-- Improve en-US intent definitions \(coverage + INTENT-1/2 conformance\) [\#54](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/54) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.3.12a3](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.12a3) (2026-04-09)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.12a2...0.3.12a3)
-
-**Merged pull requests:**
-
-- chore\(ovos-skill-days-in-history\): allow ovos-workshop\<9.0.0 [\#51](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/51) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.3.12a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.12a2) (2026-04-04)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.12a1...0.3.12a2)
 
-**Merged pull requests:**
-
-- ci: modernize GitHub workflows [\#49](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/49) ([JarbasAl](https://github.com/JarbasAl))
-- fix\(i18n\): normalize locale folders to canonical BCP-47 [\#48](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/48) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.3.12a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.12a1) (2026-03-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/V0.3.11...0.3.12a1)
-
-**Merged pull requests:**
-
-- fix: rename bare lang code locale directories [\#46](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/46) ([ovos-localize[bot]](https://github.com/apps/ovos-localize))
-- feat: add fr-fr locale [\#45](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/45) ([goldyfruit](https://github.com/goldyfruit))
 
 ## [V0.3.11](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/V0.3.11) (2025-06-08)
 
@@ -332,17 +393,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.11a2...0.3.11)
 
-**Merged pull requests:**
-
-- Release 0.3.11a2 [\#42](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/42) ([github-actions[bot]](https://github.com/apps/github-actions))
-
 ## [0.3.11a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.11a2) (2025-06-08)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.10...0.3.11a2)
-
-**Merged pull requests:**
-
-- workshop 7.X:X [\#41](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/41) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.3.10](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.10) (2025-06-08)
 
@@ -352,26 +405,13 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.10a4...0.3.10a5)
 
-**Merged pull requests:**
-
-- Add Catalan strings [\#37](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/37) ([gitlocalize-app[bot]](https://github.com/apps/gitlocalize-app))
-
 ## [0.3.10a4](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.10a4) (2025-03-13)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.10a3...0.3.10a4)
 
-**Merged pull requests:**
-
-- Release 0.3.10a4 [\#36](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/36) ([github-actions[bot]](https://github.com/apps/github-actions))
-- ca-es / translate [\#35](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/35) ([gitlocalize-app[bot]](https://github.com/apps/gitlocalize-app))
-
 ## [0.3.10a3](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.10a3) (2025-03-06)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.10a2...0.3.10a3)
-
-**Merged pull requests:**
-
-- Release 0.3.10a3 [\#34](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/34) ([github-actions[bot]](https://github.com/apps/github-actions))
 
 ## [0.3.10a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.10a2) (2025-03-06)
 
