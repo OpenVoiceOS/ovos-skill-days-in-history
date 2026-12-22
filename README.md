@@ -17,6 +17,8 @@ The skill does not query Wikipedia or the muffinlabs API at runtime. Dialog file
 * "Tell me more"
 * "What's another event?"
 
+Each answer to a date or year request starts with the day and month of the event, for example "june sixteenth, nineteen forty eight - ...".
+
 ## Related projects
 
 * [OpenVoiceOS/ovos-date-parser](https://github.com/OpenVoiceOS/ovos-date-parser) parses the calendar date from the request.

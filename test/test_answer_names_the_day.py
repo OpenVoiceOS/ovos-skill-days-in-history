@@ -40,7 +40,6 @@ def _answer(monkeypatch, handler, lang, date, data_lang=None):
     return spoken[0]
 
 
-@pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-skill-days-in-history#140")
 @pytest.mark.parametrize("handler", HANDLERS.values(), ids=HANDLERS)
 @pytest.mark.parametrize("lang, month, day, spoken_day", [
     ("en-US", 12, 22, "december twenty-second"),
@@ -54,7 +53,6 @@ def test_answer_starts_with_the_day_and_month(monkeypatch, handler, lang, month,
     assert answer == f"{spoken_day}, {TodayInHistory.pronounce_year(LINE, lang)}"
 
 
-@pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-skill-days-in-history#140")
 @pytest.mark.parametrize("lang", LOCALES)
 def test_every_locale_tells_two_days_apart(monkeypatch, lang):
     """Today and tomorrow included: the day is never "today" or "tomorrow"."""
@@ -64,7 +62,6 @@ def test_every_locale_tells_two_days_apart(monkeypatch, lang):
     assert len(answers) == 30
 
 
-@pytest.mark.xfail(strict=True, reason="OpenVoiceOS/ovos-skill-days-in-history#140")
 def test_the_day_is_in_the_language_of_the_event(monkeypatch):
     """A locale with no events reads the en-US ones."""
     answer = _answer(monkeypatch, HANDLERS["events"], "pl-PL",
