@@ -270,10 +270,7 @@ class TestAlertsCrossSkillMisroute(TestCase):
                         f"{utterance!r} was not claimed by alerts alone: "
                         f"{[(m.data.get('skill_id'), m.data.get('intent_name')) for m in matched]}",
                     )
-                    self.assertEqual(
-                        matched[0].data.get("intent_name"),
-                        f"{ALERTS_SKILL_ID}:list_alerts",
-                    )
+                    self.assertEqual(matched[0].data.get("intent_name"), "list_alerts")
 
 
 class TestPrevDialogContextGate(TestCase):
