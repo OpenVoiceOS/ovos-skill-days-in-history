@@ -19,6 +19,23 @@ from ovos_workshop.resource_files import locate_lang_directories
 from ovos_workshop.skills.ovos import OVOSSkill
 
 
+def spoken_day(month: int, day: int, lang: str) -> str:
+    """The day and month in words, for example "december twenty-second"."""
+    # nice_date drops the year when `now` shares it and says "today",
+    # "tomorrow" or "yesterday" for a neighbouring day, so `now` sits in the
+    # same year, six months away and at least two days apart from the day.
+    # 2000 is a leap year, so 29 February exists.
+    now = datetime.datetime(2000, (month + 5) % 12 + 1, 1 if day > 3 else 15)
+    return nice_date(datetime.datetime(2000, month, day), lang=lang, now=now, include_weekday=False)
+
+
+def dated_event(date: datetime.date) -> Callable[[str, str], str]:
+    """Render callback that puts the day and month of `date` before an event line."""
+    def render(line: str, lang: str) -> str:
+        return f"{spoken_day(date.month, date.day, lang)}, {TodayInHistory.pronounce_year(line, lang)}"
+    return render
+
+
 class TodayInHistory(OVOSSkill):
     # {lang: {year: [(month, day, line)]}}, built from the day_*_events dialogs on first use
     _year_index = {}
@@ -136,7 +153,7 @@ class TodayInHistory(OVOSSkill):
             self.speak_dialog("unknown_date")
             SessionManager.get(message).remove_intent_context("prev_dialog", scope="shared")
         else:
-            self._speak_dialog_safe(dialog, render_callback=self.pronounce_year)
+            self._speak_dialog_safe(dialog, render_callback=dated_event(date))
             SessionManager.get(message).set_intent_context(
                 "prev_dialog", {"value": dialog, "seen": []},
                 scope="shared", turns_remaining=3)
@@ -238,17 +255,8 @@ class TodayInHistory(OVOSSkill):
             return
         month, day, line = random.choice(events)
         lang = self._data_lang()
-        # nice_date drops the year when `now` shares it and says "today",
-        # "tomorrow" or "yesterday" for a neighbouring day, so `now` sits in
-        # the event's year, six months away and at least two days apart
-        # from the event's day.
-        # a date has no year before Christ; 2000 is a leap year, so 29 February exists
-        calendar_year = 2000 if year < 0 else year
-        reference = datetime.datetime(calendar_year, (month + 5) % 12 + 1, 1 if day > 3 else 15)
-        date = nice_date(datetime.datetime(calendar_year, month, day), lang=lang,
-                         now=reference, include_weekday=False)
         spoken = self.pronounce_year(line, lang).replace(" - ", ": ", 1)
-        self.speak(f"{date}, {spoken}")
+        self.speak(f"{spoken_day(month, day, lang)}, {spoken}")
 
     @intent_handler("births_in_history.intent")
     def handle_births_intent(self, message):
@@ -258,7 +266,7 @@ class TodayInHistory(OVOSSkill):
             self.speak_dialog("unknown_date")
             SessionManager.get(message).remove_intent_context("prev_dialog", scope="shared")
             return
-        self._speak_dialog_safe(dialog, render_callback=self.pronounce_year)
+        self._speak_dialog_safe(dialog, render_callback=dated_event(date))
         SessionManager.get(message).set_intent_context(
             "prev_dialog", {"value": dialog, "seen": []},
             scope="shared", turns_remaining=3)
@@ -273,9 +281,9 @@ class TodayInHistory(OVOSSkill):
             if not lines:
                 self.speak_dialog("unknown_date")
                 return
-            self.speak(self.pronounce_year(random.choice(lines), lang))
+            self.speak(dated_event(date)(random.choice(lines), lang))
         else:
-            self._speak_dialog_safe(dialog, render_callback=self.pronounce_year)
+            self._speak_dialog_safe(dialog, render_callback=dated_event(date))
         SessionManager.get(message).set_intent_context(
             "prev_dialog", {"value": dialog, "seen": []},
             scope="shared", turns_remaining=3)
