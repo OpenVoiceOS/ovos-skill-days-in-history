@@ -325,4 +325,5 @@ class TodayInHistory(OVOSSkill):
             self.speak(rendered)
             session.set_intent_context(
                 "prev_dialog", json.dumps({"value": dialog, "seen": seen + [line]}),
-                owner_id=self.skill_id, turns_remaining=entry.get("turns_remaining"))
+                owner_id=self.skill_id, turns_remaining=entry.get("turns_remaining"),
+                expires_at=entry.get("expires_at"))
