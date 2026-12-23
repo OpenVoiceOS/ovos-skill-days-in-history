@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.7a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.7a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.6a1...0.10.7a1)
+
+**Merged pull requests:**
+
+- fix: speak the era for every before-Christ mark of the event data [\#181](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/181) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.10.6a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.6a1) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.5a1...0.10.6a1)
