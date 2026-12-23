@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.6a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.6a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.5a1...0.10.6a1)
+
+**Merged pull requests:**
+
+- fix: an answer names the day and month it was read for [\#147](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/147) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.10.5a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.5a1) (2026-12-22)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.4a2...0.10.5a1)
@@ -341,17 +349,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.15a2...0.3.16a1)
 
-**Merged pull requests:**
-
-- fix: strip residual CSS selector debris from dialog lines \(follow-up to \#67\) [\#69](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/69) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.3.15a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.15a2) (2026-08-13)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.15a1...0.3.15a2)
-
-**Merged pull requests:**
-
-- test: xfail context-gated follow-up pending adapt\#66 [\#70](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/70) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.3.15a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.15a1) (2026-08-13)
 
