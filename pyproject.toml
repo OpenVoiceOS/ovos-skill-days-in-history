@@ -14,7 +14,8 @@ authors = [
 keywords = ["ovos", "skill", "plugin"]
 requires-python = ">=3.11"
 dependencies = [
-    "wikipedia>=1.4.0",
+    "ovos-bus-client>=1.0.0,<3.0.0",
+    "ovos-utils>=0.7.0,<1.0.0",
     "ovos-workshop>=9.6.0a1,<10.0.0",
     "ovos-date-parser>=0.36.0a1",
     "numtag>=0.9.0a1",
@@ -29,7 +30,7 @@ test = [
     "padacioso>=2.4.2a1",
     "ovos-m2v-pipeline>=0.37.3a1",
     "ovos-adapt-parser>=1.6.3a1",
-    "ovos-core>=2.6.4a1",
+    "ovos-core>=3.7.23a1",
     "ovos-workshop>=9.6.0a1",
     "ovos-skill-alerts>=0.12.58a1"
 ]
