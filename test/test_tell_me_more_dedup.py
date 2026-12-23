@@ -5,8 +5,8 @@ repeated responses"): a consecutive "tell me more"/"another fact" follow-up
 used to re-run `speak_dialog`, which picks a uniformly random line from the
 `.dialog` file on every call -- nothing stopped it from repeating the exact
 line just spoken. `handle_tell_me_more_intent` now tracks already-served
-lines inside the `prev_dialog` context entry (`{"value": <dialog>, "seen":
-[...]}`) and picks from the remaining, unseen lines, falling to the
+lines inside the `prev_dialog` context entry (the JSON string of
+`{"value": <dialog>, "seen": [...]}`) and picks from the remaining, unseen lines, falling to the
 "thats_all" dialog once every line has been served.
 
 This drives `TodayInHistory.handle_tell_me_more_intent` directly against a
@@ -15,15 +15,19 @@ pattern `test_dialog_tolerance.py` uses -- the handler only touches
 `self.speak`, `self.find_resource`, `self.lang`, and the module-level
 `SessionManager.get`, all trivial to stub.
 """
+import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from ovos_skill_days_in_history import TodayInHistory
 
+SKILL_ID = "ovos-skill-days-in-history.openvoiceos"
+
 
 def _fake_skill(dialog_file):
     fake = SimpleNamespace()
     fake.lang = "en-US"
+    fake.skill_id = SKILL_ID
     fake.speak = MagicMock()
     fake.speak_dialog = MagicMock()
     fake.find_resource = MagicMock(return_value=str(dialog_file))
@@ -36,7 +40,7 @@ def _fake_skill(dialog_file):
 def _fake_session(state):
     session = MagicMock()
     session.intent_context = {
-        "prev_dialog": {"value": state, "turns_remaining": 3},
+        f"{SKILL_ID}:prev_dialog": {"value": json.dumps(state), "turns_remaining": 3},
     }
     return session
 
@@ -56,7 +60,7 @@ def test_two_consecutive_followups_speak_different_dialogs(tmp_path):
         TodayInHistory.handle_tell_me_more_intent(fake, MagicMock())
     first_spoken = fake.speak.call_args[0][0]
     # second positional arg is the updated {"value": dialog, "seen": [...]} state
-    updated_state = session1.set_intent_context.call_args[0][1]
+    updated_state = json.loads(session1.set_intent_context.call_args[0][1])
     assert updated_state["seen"], "first continuation must record the served line"
 
     fake.speak.reset_mock()
@@ -91,7 +95,7 @@ def test_exhausted_dialog_speaks_thats_all(tmp_path):
 
     fake.speak_dialog.assert_called_once_with("thats_all")
     fake.speak.assert_not_called()
-    session.remove_intent_context.assert_called_once_with("prev_dialog", scope="shared")
+    session.remove_intent_context.assert_called_once_with("prev_dialog", owner_id=SKILL_ID)
 
 
 def test_no_context_speaks_thats_all_without_crashing():

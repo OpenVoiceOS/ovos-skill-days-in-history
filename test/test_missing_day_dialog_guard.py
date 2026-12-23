@@ -29,7 +29,7 @@ def _renderer(lang):
 
 
 def _fake_skill(lang):
-    fake = SimpleNamespace(lang=lang)
+    fake = SimpleNamespace(lang=lang, skill_id=SKILL_ID)
     fake.speak_dialog = MagicMock()
     fake._speak_dialog_safe = MagicMock()
     fake.get_date = MagicMock(return_value=SimpleNamespace(day=25, month=9))
@@ -61,7 +61,7 @@ def test_missing_day_file_speaks_unknown_date(handler, session):
 
     fake.speak_dialog.assert_called_once_with("unknown_date")
     fake._speak_dialog_safe.assert_not_called()
-    session.remove_intent_context.assert_called_once_with("prev_dialog", scope="shared")
+    session.remove_intent_context.assert_called_once_with("prev_dialog", owner_id=SKILL_ID)
     session.set_intent_context.assert_not_called()
 
 

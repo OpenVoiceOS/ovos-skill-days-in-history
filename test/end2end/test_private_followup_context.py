@@ -47,7 +47,6 @@ def _turn(minicroft, session, text):
 
 
 @pytest.mark.timeout(90)
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="ovos-skill-days-in-history#178")
 def test_the_answer_leaves_a_private_string_entry(minicroft):
     _, spoken, session = _turn(minicroft, _session("private-entry"), ASK)
     assert spoken, "setup: the skill did not answer"
@@ -57,7 +56,6 @@ def test_the_answer_leaves_a_private_string_entry(minicroft):
 
 
 @pytest.mark.timeout(90)
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="ovos-skill-days-in-history#178")
 def test_a_shared_entry_of_another_skill_is_not_the_state(minicroft):
     session = _session("foreign-shared-entry")
     session.set_intent_context(KEY, "day_1_month_1_events", scope="shared", turns_remaining=3)
@@ -77,7 +75,6 @@ def test_the_follow_up_works_for_the_session_that_asked(minicroft):
 
 
 @pytest.mark.timeout(90)
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="ovos-skill-days-in-history#178")
 def test_every_context_value_is_a_string_or_null(minicroft):
     _, _, session = _turn(minicroft, _session("value-type"), ASK)
     values = [entry["value"] for entry in session.intent_context.values() if entry]

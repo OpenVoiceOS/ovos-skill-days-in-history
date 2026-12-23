@@ -165,7 +165,7 @@ class TestAlertsCrossSkillMisroute(TestCase):
         # the server handed back -- this is what carries prev_dialog to turn 2
         latest_session = _latest_session(turn1_messages)
         self.assertTrue(
-            latest_session and latest_session.get("intent_context", {}).get("prev_dialog"),
+            latest_session and latest_session.get("intent_context", {}).get(f"{DIH_SKILL_ID}:prev_dialog"),
             "setup failed: turn 1 never set the prev_dialog OVOS-CONTEXT-1 entry",
         )
 
@@ -204,7 +204,7 @@ class TestAlertsCrossSkillMisroute(TestCase):
         )
         latest_session = _latest_session(turn1_messages)
         self.assertTrue(
-            latest_session and latest_session.get("intent_context", {}).get("prev_dialog"),
+            latest_session and latest_session.get("intent_context", {}).get(f"{DIH_SKILL_ID}:prev_dialog"),
             "setup failed: turn 1 never set the prev_dialog OVOS-CONTEXT-1 entry",
         )
 
@@ -252,7 +252,7 @@ class TestAlertsCrossSkillMisroute(TestCase):
         )
         primed_session = _latest_session(turn1_messages)
         self.assertTrue(
-            primed_session and primed_session.get("intent_context", {}).get("prev_dialog"),
+            primed_session and primed_session.get("intent_context", {}).get(f"{DIH_SKILL_ID}:prev_dialog"),
             "setup failed: turn 1 never set the prev_dialog OVOS-CONTEXT-1 entry",
         )
 

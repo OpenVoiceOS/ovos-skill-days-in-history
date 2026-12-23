@@ -1,5 +1,6 @@
 import datetime
 import glob
+import json
 import os.path
 import random
 import re
@@ -151,12 +152,12 @@ class TodayInHistory(OVOSSkill):
         dialog = f"day_{date.day}_month_{date.month}_deaths"
         if not self._day_dialog_exists(dialog):
             self.speak_dialog("unknown_date")
-            SessionManager.get(message).remove_intent_context("prev_dialog", scope="shared")
+            SessionManager.get(message).remove_intent_context("prev_dialog", owner_id=self.skill_id)
         else:
             self._speak_dialog_safe(dialog, render_callback=dated_event(date))
             SessionManager.get(message).set_intent_context(
-                "prev_dialog", {"value": dialog, "seen": []},
-                scope="shared", turns_remaining=3)
+                "prev_dialog", json.dumps({"value": dialog, "seen": []}),
+                owner_id=self.skill_id, turns_remaining=3)
 
     @staticmethod
     def pronounce_year(dialog: str, lang: str) -> str:
@@ -264,12 +265,12 @@ class TodayInHistory(OVOSSkill):
         dialog = f"day_{date.day}_month_{date.month}_births"
         if not self._day_dialog_exists(dialog):
             self.speak_dialog("unknown_date")
-            SessionManager.get(message).remove_intent_context("prev_dialog", scope="shared")
+            SessionManager.get(message).remove_intent_context("prev_dialog", owner_id=self.skill_id)
             return
         self._speak_dialog_safe(dialog, render_callback=dated_event(date))
         SessionManager.get(message).set_intent_context(
-            "prev_dialog", {"value": dialog, "seen": []},
-            scope="shared", turns_remaining=3)
+            "prev_dialog", json.dumps({"value": dialog, "seen": []}),
+            owner_id=self.skill_id, turns_remaining=3)
 
     @intent_handler("today_in_history.intent")
     def handle_today_in_history_intent(self, message):
@@ -285,48 +286,43 @@ class TodayInHistory(OVOSSkill):
         else:
             self._speak_dialog_safe(dialog, render_callback=dated_event(date))
         SessionManager.get(message).set_intent_context(
-            "prev_dialog", {"value": dialog, "seen": []},
-            scope="shared", turns_remaining=3)
+            "prev_dialog", json.dumps({"value": dialog, "seen": []}),
+            owner_id=self.skill_id, turns_remaining=3)
 
-    @intent_handler("tell_me_more_intent.intent",
-                    requires_context=[{"key": "prev_dialog", "scope": "shared"}])
+    @intent_handler("tell_me_more_intent.intent", requires_context=["prev_dialog"])
     def handle_tell_me_more_intent(self, message):
         """ Handler for follow-up inquiries 'tell me more'
         enabled after initial response is complete
 
         NOTE: the gate has no backing vocab/keyword file -- it is only ever
         satisfied through context (SessionManager.set_intent_context),
-        never from the utterance itself. The skill writes "prev_dialog"
-        with scope="shared" (bare stored key), so the declaration above
-        must also use the long-form {"key": ..., "scope": "shared"} --
-        the short bare-string form defaults to "private" (OVOS-CONTEXT-1
-        §6), which resolves to a different, skill-owner-prefixed stored
-        key and would never see this entry. `message.data` does not
+        never from the utterance itself. "prev_dialog" is private to this
+        skill (OVOS-CONTEXT-1 §3), so it is stored under
+        `<skill_id>:prev_dialog`. Its value is a JSON string, because an
+        entry holds a string or null (§2). `message.data` does not
         reliably carry the stored value back, so read it from the
         session's `intent_context` map directly instead.
 
         The writer handlers set "prev_dialog" with turns_remaining=3, so
         the gate closes itself a few turns after a reading instead of
         staying open for the rest of the session -- the old Adapt context
-        frame this replaces decayed the same way. scope="shared" is kept
-        as-is here; whether it should become "private" (owner-scoped) is
-        a separate design call left to the maintainer.
+        frame this replaces decayed the same way.
         """
         session = SessionManager.get(message)
-        entry = (session.intent_context or {}).get("prev_dialog")
-        state = entry["value"] if isinstance(entry, dict) else None
-        dialog = state.get("value") if isinstance(state, dict) else None
-        seen = state.get("seen", []) if isinstance(state, dict) else []
+        entry = (session.intent_context or {}).get(f"{self.skill_id}:prev_dialog")
+        state = json.loads(entry["value"]) if entry else {}
+        dialog = state.get("value")
+        seen = state.get("seen", [])
         lang = self._data_lang()
         unspoken = [line for line in self._dialog_lines(dialog, lang) if line not in seen] \
             if dialog else []
         if not unspoken:
             self.speak_dialog("thats_all")
-            session.remove_intent_context("prev_dialog", scope="shared")
+            session.remove_intent_context("prev_dialog", owner_id=self.skill_id)
         else:
             line = random.choice(unspoken)
             rendered = self.pronounce_year(line, lang)
             self.speak(rendered)
             session.set_intent_context(
-                "prev_dialog", {"value": dialog, "seen": seen + [line]},
-                scope="shared", turns_remaining=entry.get("turns_remaining"))
+                "prev_dialog", json.dumps({"value": dialog, "seen": seen + [line]}),
+                owner_id=self.skill_id, turns_remaining=entry.get("turns_remaining"))

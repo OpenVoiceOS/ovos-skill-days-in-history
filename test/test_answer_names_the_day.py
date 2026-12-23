@@ -27,6 +27,7 @@ def _answer(monkeypatch, handler, lang, date, data_lang=None):
     spoken = []
     fake = SimpleNamespace(
         lang=lang,
+        skill_id="ovos-skill-days-in-history.openvoiceos",
         get_date=lambda message: date,
         speak=spoken.append,
         pronounce_year=TodayInHistory.pronounce_year,

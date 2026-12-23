@@ -45,8 +45,8 @@ def _session_after_a_reading(lang):
     skill sets after it reads a date, so every row runs in such a session."""
     session = Session(f"golden-{lang}")
     session.lang = lang
-    session.set_intent_context("prev_dialog", {"value": "day_1_month_1_events", "seen": []},
-                               scope="shared", turns_remaining=3)
+    session.set_intent_context("prev_dialog", json.dumps({"value": "day_1_month_1_events", "seen": []}),
+                               owner_id=SKILL_ID, turns_remaining=3)
     return session.serialize()
 
 
