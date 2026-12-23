@@ -158,23 +158,24 @@ class TodayInHistory(OVOSSkill):
                 "prev_dialog", {"value": dialog, "seen": []},
                 scope="shared", turns_remaining=3)
 
-    @staticmethod
-    def pronounce_year(dialog: str, lang: str) -> str:
+    @classmethod
+    def pronounce_year(cls, dialog: str, lang: str) -> str:
         """Format year pronunciation in dialog text.
         
         Args:
-            dialog: Dialog text containing year in format "YEAR - text" or "YEAR BC - text"
+            dialog: Dialog text containing year in format "YEAR - text" or "YEAR ERA - text",
+                where ERA is a before-Christ mark of a shipped locale
             lang: Language code for pronunciation
             
         Returns:
             str: Formatted dialog text with properly pronounced year
         """
         try:
-            bc: bool = False
             year, utt = dialog.split(" - ")  # this is how .dialog files are formatted
-            if len(year.split()) == 2:
-                year, bc_text = year.split()
-                bc = bc_text.upper() == "BC"
+            number, *mark = year.split(maxsplit=1)
+            bc = bool(mark) and re.fullmatch(cls._era_pattern(), mark[0], re.IGNORECASE) is not None
+            if bc or len(year.split()) == 2:
+                year = number
             if year.isdigit():
                 dt = datetime.datetime(year=int(year), day=1, month=1)
                 return f"{nice_year(dt, lang=lang, bc=bc)} - {utt}"
