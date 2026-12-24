@@ -210,7 +210,11 @@ class TodayInHistory(OVOSSkill):
         lang = self.lang
         if lang not in self._year_index:
             index = {}
-            for month in range(1, 13):
+            months = range(1, 13)
+            if not self._day_dialog_exists("day_1_month_1_events"):
+                LOG.warning(f"no event data for {lang}")
+                months = ()
+            for month in months:
                 for day in range(1, 32):
                     for line in self._dialog_lines(f"day_{day}_month_{month}_events", lang):
                         match = self._line_start().match(line)
