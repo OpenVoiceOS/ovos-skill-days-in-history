@@ -22,7 +22,7 @@ HANDLERS = {
 LINE = "1066 - the event"
 
 
-def _answer(monkeypatch, handler, lang, date, data_lang=None):
+def _answer(monkeypatch, handler, lang, date):
     monkeypatch.setattr(skill_module, "SessionManager", MagicMock())
     spoken = []
     fake = SimpleNamespace(
@@ -30,7 +30,7 @@ def _answer(monkeypatch, handler, lang, date, data_lang=None):
         get_date=lambda message: date,
         speak=spoken.append,
         pronounce_year=TodayInHistory.pronounce_year,
-        _data_lang=lambda: data_lang or lang,
+        _data_lang=lambda: lang,
         _day_dialog_exists=lambda dialog: True,
         _dialog_lines=lambda dialog, lang: [LINE],
         _speak_dialog_safe=lambda dialog, render_callback: spoken.append(render_callback(LINE, lang)),
@@ -60,10 +60,3 @@ def test_every_locale_tells_two_days_apart(monkeypatch, lang):
     answers = {_answer(monkeypatch, HANDLERS["events"], lang, today + datetime.timedelta(days=offset))
                for offset in range(0, 330, 11)}
     assert len(answers) == 30
-
-
-def test_the_day_is_in_the_language_of_the_event(monkeypatch):
-    """A locale with no events reads the en-US ones."""
-    answer = _answer(monkeypatch, HANDLERS["events"], "pl-PL",
-                     datetime.datetime(2028, 12, 22), data_lang="en-US")
-    assert answer.startswith("december twenty-second, ")

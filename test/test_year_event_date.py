@@ -16,6 +16,7 @@ def _speak_event(lang, month, day, year=1492):
     """Run the year handler on a year whose only event falls on month/day."""
     spoken = []
     fake = SimpleNamespace(
+        lang=lang,
         _get_year=lambda message: year,
         _events_by_year=lambda: {year: [(month, day, f"{year} - the event")]},
         _data_lang=lambda: lang,
