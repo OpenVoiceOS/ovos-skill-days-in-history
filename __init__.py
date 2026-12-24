@@ -127,13 +127,6 @@ class TodayInHistory(OVOSSkill):
         return bool(directories) and os.path.isfile(
             os.path.join(directories[0], f"{dialog}.dialog"))
 
-    def _data_lang(self) -> str:
-        """Language of the event data: the user's language when it ships the
-        per-day dialogs, else en-US."""
-        if self.find_resource("day_1_month_1_events.dialog", "dialog"):
-            return self.lang
-        return "en-US"
-
     def _dialog_lines(self, dialog: str, lang: Optional[str] = None) -> list:
         """Return the candidate lines of a `.dialog` resource, or `[]` if
         it can't be found -- used by the tell-me-more follow-up to pick an
@@ -213,7 +206,7 @@ class TodayInHistory(OVOSSkill):
 
     def _events_by_year(self) -> dict:
         """{year: [(month, day, "YEAR - text")]}, a year before Christ as a negative number."""
-        lang = self._data_lang()
+        lang = self.lang
         if lang not in self._year_index:
             index = {}
             for month in range(1, 13):
@@ -260,9 +253,8 @@ class TodayInHistory(OVOSSkill):
             self.speak_dialog("no_events_for_year")
             return
         month, day, line = random.choice(events)
-        lang = self._data_lang()
-        spoken = self.pronounce_year(line, lang).replace(" - ", ": ", 1)
-        self.speak(f"{spoken_day(month, day, lang)}, {spoken}")
+        spoken = self.pronounce_year(line, self.lang).replace(" - ", ": ", 1)
+        self.speak(f"{spoken_day(month, day, self.lang)}, {spoken}")
 
     @intent_handler("births_in_history.intent")
     def handle_births_intent(self, message):
@@ -281,15 +273,11 @@ class TodayInHistory(OVOSSkill):
     def handle_today_in_history_intent(self, message):
         date = self.get_date(message)
         dialog = f"day_{date.day}_month_{date.month}_events"
-        lang = self._data_lang()
-        if lang != self.lang:
-            lines = self._dialog_lines(dialog, lang)
-            if not lines:
-                self.speak_dialog("unknown_date")
-                return
-            self.speak(dated_event(date)(random.choice(lines), lang))
-        else:
-            self._speak_dialog_safe(dialog, render_callback=dated_event(date))
+        if not self._day_dialog_exists(dialog):
+            self.speak_dialog("unknown_date")
+            SessionManager.get(message).remove_intent_context("prev_dialog", scope="shared")
+            return
+        self._speak_dialog_safe(dialog, render_callback=dated_event(date))
         SessionManager.get(message).set_intent_context(
             "prev_dialog", {"value": dialog, "seen": []},
             scope="shared", turns_remaining=3)
@@ -323,15 +311,14 @@ class TodayInHistory(OVOSSkill):
         state = entry["value"] if isinstance(entry, dict) else None
         dialog = state.get("value") if isinstance(state, dict) else None
         seen = state.get("seen", []) if isinstance(state, dict) else []
-        lang = self._data_lang()
-        unspoken = [line for line in self._dialog_lines(dialog, lang) if line not in seen] \
+        unspoken = [line for line in self._dialog_lines(dialog) if line not in seen] \
             if dialog else []
         if not unspoken:
             self.speak_dialog("thats_all")
             session.remove_intent_context("prev_dialog", scope="shared")
         else:
             line = random.choice(unspoken)
-            rendered = self.pronounce_year(line, lang)
+            rendered = self.pronounce_year(line, self.lang)
             self.speak(rendered)
             session.set_intent_context(
                 "prev_dialog", {"value": dialog, "seen": seen + [line]},
