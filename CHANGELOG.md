@@ -1,8 +1,8 @@
 # Changelog
 
-## [0.10.8a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.8a2) (2026-12-24)
+## [0.10.9a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.9a1) (2026-12-24)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.8a1...0.10.8a2)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.8a1...0.10.9a1)
 
 **Merged pull requests:**
 
