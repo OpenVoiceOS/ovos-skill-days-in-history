@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.10.8a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.8a2) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.8a1...0.10.8a2)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#192](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/192) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: read no English events to a user of another language [\#187](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/187) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.10.8a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.8a1) (2026-12-24)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.7a1...0.10.8a1)
@@ -341,17 +350,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.16a3...0.3.16a4)
 
-**Merged pull requests:**
-
-- Add missing tell-me-more phrasings and dedupe repeated dialogs [\#78](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/78) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.3.16a3](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.16a3) (2026-09-02)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.16a2...0.3.16a3)
-
-**Merged pull requests:**
-
-- refactor: migrate context-gated adapt intent to intent file [\#75](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/75) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.3.16a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.16a2) (2026-08-13)
 
