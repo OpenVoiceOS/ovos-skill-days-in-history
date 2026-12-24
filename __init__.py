@@ -41,6 +41,7 @@ class TodayInHistory(OVOSSkill):
     # {lang: {year: [(month, day, line)]}}, built from the day_*_events dialogs on first use
     _year_index = {}
     _era_re = None
+    _line_re = None
 
     @classproperty
     def runtime_requirements(self):
@@ -127,13 +128,6 @@ class TodayInHistory(OVOSSkill):
         return bool(directories) and os.path.isfile(
             os.path.join(directories[0], f"{dialog}.dialog"))
 
-    def _data_lang(self) -> str:
-        """Language of the event data: the user's language when it ships the
-        per-day dialogs, else en-US."""
-        if self.find_resource("day_1_month_1_events.dialog", "dialog"):
-            return self.lang
-        return "en-US"
-
     def _dialog_lines(self, dialog: str, lang: Optional[str] = None) -> list:
         """Return the candidate lines of a `.dialog` resource, or `[]` if
         it can't be found -- used by the tell-me-more follow-up to pick an
@@ -159,30 +153,38 @@ class TodayInHistory(OVOSSkill):
                 "prev_dialog", json.dumps({"value": dialog, "seen": []}),
                 owner_id=self.skill_id, turns_remaining=3)
 
-    @staticmethod
-    def pronounce_year(dialog: str, lang: str) -> str:
-        """Format year pronunciation in dialog text.
-        
-        Args:
-            dialog: Dialog text containing year in format "YEAR - text" or "YEAR BC - text"
-            lang: Language code for pronunciation
-            
-        Returns:
-            str: Formatted dialog text with properly pronounced year
-        """
+    @classmethod
+    def pronounce_year(cls, dialog: str, lang: str) -> str:
+        """Put the year that starts an event line in words: "44 a.C. – text" gives
+        "quarenta e quatro a.C. - text". A line with no such year stays as it is."""
+        match = cls._line_start().match(dialog)
+        # with no dash or colon, a small letter shows a date or a sentence:
+        # "4 de març", "1942 patenterar Henry Ford"
+        if not match or not (match["separator"].strip() or match["text"][0].isupper()):
+            return dialog
         try:
-            bc: bool = False
-            year, utt = dialog.split(" - ")  # this is how .dialog files are formatted
-            if len(year.split()) == 2:
-                year, bc_text = year.split()
-                bc = bc_text.upper() == "BC"
-            if year.isdigit():
-                dt = datetime.datetime(year=int(year), day=1, month=1)
-                return f"{nice_year(dt, lang=lang, bc=bc)} - {utt}"
+            year = nice_year(datetime.datetime(int(match["year"]), 1, 1), lang=lang, bc=bool(match["era"]))
         except Exception as e:
-            LOG.error(f"Failed to parse year from dialog: {dialog} - {str(e)}")
-        return dialog
-        
+            LOG.error(f"Failed to pronounce the year of dialog: {dialog} - {e}")
+            return dialog
+        return f"{year} - {match['text']}"
+
+    @classmethod
+    def _line_start(cls) -> re.Pattern:
+        """Regex for the year, the era and the first separator of an event line.
+
+        The translations of the data write "1945 - text", "1945 – text",
+        "1945 — text", "1945: text" or "1945 text". One more word is legal
+        before a dash: "33 AD - text", "1689 batizado - text". Text after the
+        first separator is never split.
+        """
+        if cls._line_re is None:
+            cls._line_re = re.compile(
+                rf"(?P<year>\d{{1,4}})(?:\s+(?:(?P<era>{cls._era_pattern()})(?![^\W\d_])|\S+(?=\s+-\s)))?"
+                r"(?:\s*\[\d+\])?(?P<separator>[\s\u200b]*[-\u2013\u2014\u2500:][\s\u200b]*|\s+)(?P<text>\S.*)",
+                re.IGNORECASE)
+        return cls._line_re
+
     @classmethod
     def _era_pattern(cls) -> str:
         """Regex for the before-Christ abbreviations of the shipped locales.
@@ -205,21 +207,18 @@ class TodayInHistory(OVOSSkill):
 
     def _events_by_year(self) -> dict:
         """{year: [(month, day, "YEAR - text")]}, a year before Christ as a negative number."""
-        lang = self._data_lang()
+        lang = self.lang
         if lang not in self._year_index:
-            line_start = re.compile(
-                rf"(\d{{1,4}})(?:\s+(?P<era>{self._era_pattern()})(?![^\W\d_]))?(?:\s*\[\d+\])?"
-                r"(?:\s*[-\u2013:]\s*|\s+)(?P<text>.+)", re.IGNORECASE)
             index = {}
             for month in range(1, 13):
                 for day in range(1, 32):
                     for line in self._dialog_lines(f"day_{day}_month_{month}_events", lang):
-                        match = line_start.match(line)
+                        match = self._line_start().match(line)
                         if match:
-                            number = int(match.group(1))
-                            era = " BC" if match.group("era") else ""
+                            number = int(match["year"])
+                            era = " BC" if match["era"] else ""
                             year = -number if era else number
-                            index.setdefault(year, []).append((month, day, f"{number}{era} - {match.group('text')}"))
+                            index.setdefault(year, []).append((month, day, f"{number}{era} - {match['text']}"))
             self._year_index[lang] = index
         return self._year_index[lang]
 
@@ -255,9 +254,8 @@ class TodayInHistory(OVOSSkill):
             self.speak_dialog("no_events_for_year")
             return
         month, day, line = random.choice(events)
-        lang = self._data_lang()
-        spoken = self.pronounce_year(line, lang).replace(" - ", ": ", 1)
-        self.speak(f"{spoken_day(month, day, lang)}, {spoken}")
+        spoken = self.pronounce_year(line, self.lang).replace(" - ", ": ", 1)
+        self.speak(f"{spoken_day(month, day, self.lang)}, {spoken}")
 
     @intent_handler("births_in_history.intent")
     def handle_births_intent(self, message):
@@ -276,15 +274,11 @@ class TodayInHistory(OVOSSkill):
     def handle_today_in_history_intent(self, message):
         date = self.get_date(message)
         dialog = f"day_{date.day}_month_{date.month}_events"
-        lang = self._data_lang()
-        if lang != self.lang:
-            lines = self._dialog_lines(dialog, lang)
-            if not lines:
-                self.speak_dialog("unknown_date")
-                return
-            self.speak(dated_event(date)(random.choice(lines), lang))
-        else:
-            self._speak_dialog_safe(dialog, render_callback=dated_event(date))
+        if not self._day_dialog_exists(dialog):
+            self.speak_dialog("unknown_date")
+            SessionManager.get(message).remove_intent_context("prev_dialog", owner_id=self.skill_id)
+            return
+        self._speak_dialog_safe(dialog, render_callback=dated_event(date))
         SessionManager.get(message).set_intent_context(
             "prev_dialog", json.dumps({"value": dialog, "seen": []}),
             owner_id=self.skill_id, turns_remaining=3)
@@ -313,15 +307,14 @@ class TodayInHistory(OVOSSkill):
         state = json.loads(entry["value"]) if entry else {}
         dialog = state.get("value")
         seen = state.get("seen", [])
-        lang = self._data_lang()
-        unspoken = [line for line in self._dialog_lines(dialog, lang) if line not in seen] \
+        unspoken = [line for line in self._dialog_lines(dialog) if line not in seen] \
             if dialog else []
         if not unspoken:
             self.speak_dialog("thats_all")
             session.remove_intent_context("prev_dialog", owner_id=self.skill_id)
         else:
             line = random.choice(unspoken)
-            rendered = self.pronounce_year(line, lang)
+            rendered = self.pronounce_year(line, self.lang)
             self.speak(rendered)
             session.set_intent_context(
                 "prev_dialog", json.dumps({"value": dialog, "seen": seen + [line]}),
