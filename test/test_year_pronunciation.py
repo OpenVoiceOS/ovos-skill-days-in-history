@@ -25,6 +25,7 @@ from ovos_skill_days_in_history import TodayInHistory
 def _make_fake(monkeypatch, dialog_line, isfile=True):
     fake = SimpleNamespace()
     fake.lang = "en-US"
+    fake.skill_id = "ovos-skill-days-in-history.openvoiceos"
     fake.get_date = MagicMock(return_value=datetime.date(2020, 2, 3))
     fake.speak_dialog = MagicMock()
     fake.pronounce_year = TodayInHistory.pronounce_year

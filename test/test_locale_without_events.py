@@ -1,5 +1,6 @@
 """A locale with no event data says so in its own language and reads no other events."""
 import datetime
+import json
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -15,13 +16,14 @@ SKILL_DIR = Path(__file__).resolve().parents[1]
 WITHOUT_EVENTS = ["fa-IR", "kab", "oc-FR", "pl-PL", "ru-RU"]
 NO_LOCALE = "fi-FI"
 DAY = "day_10_month_10_events"
+SKILL_ID = "ovos-skill-days-in-history.openvoiceos"
 
 
 class _Skill(TodayInHistory):
     """The real handlers and resource lookup, with the spoken text in a list."""
     lang = None
     log = LOG
-    skill_id = "ovos-skill-days-in-history.openvoiceos"
+    skill_id = SKILL_ID
     res_dir = str(SKILL_DIR)
     dialog_renderer = property(
         lambda self: SkillResources(self.res_dir, self.lang, skill_id=self.skill_id).dialog_renderer)
@@ -50,8 +52,8 @@ def _lines(lang, dialog):
 
 def _spoken(monkeypatch, handler, lang):
     """The one answer of `handler`, and the session it changed."""
-    session = MagicMock(intent_context={"prev_dialog": {"value": {"value": DAY, "seen": []},
-                                                        "turns_remaining": 3}})
+    session = MagicMock(intent_context={f"{SKILL_ID}:prev_dialog": {
+        "value": json.dumps({"value": DAY, "seen": []}), "turns_remaining": 3}})
     monkeypatch.setattr(skill_module.SessionManager, "get", lambda message=None: session)
     skill = _Skill(lang)
     handler(skill, Message("intent", {"utterance": "?"}))
@@ -69,13 +71,24 @@ def test_a_day_question_gets_unknown_date(monkeypatch, lang):
     answer, session = _spoken(monkeypatch, TodayInHistory.handle_today_in_history_intent, lang)
     assert answer in _lines(lang, "unknown_date")
     session.set_intent_context.assert_not_called()
-    session.remove_intent_context.assert_called_once_with("prev_dialog", scope="shared")
+    session.remove_intent_context.assert_called_once_with("prev_dialog", owner_id=SKILL_ID)
 
 
 @pytest.mark.parametrize("lang", WITHOUT_EVENTS)
 def test_a_year_question_gets_no_events_for_year(monkeypatch, lang):
     answer, _ = _spoken(monkeypatch, TodayInHistory.handle_year_in_history_intent, lang)
     assert answer in _lines(lang, "no_events_for_year")
+
+
+def test_a_year_question_logs_one_line_for_a_locale_without_events(monkeypatch):
+    """find_resource logs an error for each file that it does not find."""
+    log = MagicMock()
+    monkeypatch.setattr(skill_module, "LOG", log)
+    monkeypatch.setattr(_Skill, "log", log)
+    monkeypatch.setattr(TodayInHistory, "_year_index", {})
+    for _ in range(2):
+        _spoken(monkeypatch, TodayInHistory.handle_year_in_history_intent, "kab")
+    assert [call[0] for call in log.method_calls] == ["warning"]
 
 
 @pytest.mark.parametrize("lang", WITHOUT_EVENTS)
@@ -105,7 +118,7 @@ def test_a_locale_with_events_reads_its_own(monkeypatch, lang, spoken_day):
     assert answer.startswith(spoken_day)
     assert " ".join(answer.split()).endswith(events)
     session.set_intent_context.assert_called_once_with(
-        "prev_dialog", {"value": DAY, "seen": []}, scope="shared", turns_remaining=3)
+        "prev_dialog", json.dumps({"value": DAY, "seen": []}), owner_id=SKILL_ID, turns_remaining=3)
 
     more, _ = _spoken(monkeypatch, TodayInHistory.handle_tell_me_more_intent, lang)
     assert " ".join(more.split()).endswith(events)

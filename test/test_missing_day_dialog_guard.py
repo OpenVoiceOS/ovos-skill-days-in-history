@@ -6,6 +6,7 @@ the key, so `speak_dialog` would say "day_25_month_9_births" to the user.
 The births and deaths handlers check the file first and speak
 `unknown_date` instead.
 """
+import json
 import os
 import shutil
 from types import SimpleNamespace
@@ -29,7 +30,7 @@ def _renderer(lang):
 
 
 def _fake_skill(lang):
-    fake = SimpleNamespace(lang=lang)
+    fake = SimpleNamespace(lang=lang, skill_id=SKILL_ID)
     fake.speak_dialog = MagicMock()
     fake._speak_dialog_safe = MagicMock()
     fake.get_date = MagicMock(return_value=SimpleNamespace(day=25, month=9))
@@ -61,7 +62,7 @@ def test_missing_day_file_speaks_unknown_date(handler, session):
 
     fake.speak_dialog.assert_called_once_with("unknown_date")
     fake._speak_dialog_safe.assert_not_called()
-    session.remove_intent_context.assert_called_once_with("prev_dialog", scope="shared")
+    session.remove_intent_context.assert_called_once_with("prev_dialog", owner_id=SKILL_ID)
     session.set_intent_context.assert_not_called()
 
 
@@ -78,7 +79,9 @@ def test_present_day_file_speaks_the_day_dialog(handler, suffix, lang, session):
     fake.speak_dialog.assert_not_called()
     (spoken,), _ = fake._speak_dialog_safe.call_args
     assert spoken == f"day_25_month_9_{suffix}"
-    session.set_intent_context.assert_called_once()
+    session.set_intent_context.assert_called_once_with(
+        "prev_dialog", json.dumps({"value": spoken, "seen": []}),
+        owner_id=SKILL_ID, turns_remaining=3)
 
 
 @pytest.mark.parametrize("lang", LOCALES + ["en", "pt", "ca", "de"])

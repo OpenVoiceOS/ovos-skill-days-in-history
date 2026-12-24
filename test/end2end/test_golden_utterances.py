@@ -45,8 +45,8 @@ def _session_after_a_reading(lang):
     skill sets after it reads a date, so every row runs in such a session."""
     session = Session(f"golden-{lang}")
     session.lang = lang
-    session.set_intent_context("prev_dialog", {"value": "day_1_month_1_events", "seen": []},
-                               scope="shared", turns_remaining=3)
+    session.set_intent_context("prev_dialog", json.dumps({"value": "day_1_month_1_events", "seen": []}),
+                               owner_id=SKILL_ID, turns_remaining=3)
     return session.serialize()
 
 
@@ -82,7 +82,7 @@ def test_every_shipping_locale_has_a_golden_file():
 
 
 #: Locales that ship the date and year intents only: no births, deaths or
-#: follow-up intents yet, and event data taken from en-US.
+#: follow-up intents yet, and no event data.
 LOCALES_WITHOUT_EVENT_INTENTS = {"fa-IR", "oc-FR", "pl-PL", "ru-RU"}
 EVENT_INTENTS = {"births_in_history.intent", "deaths_in_history.intent", "tell_me_more_intent.intent"}
 
