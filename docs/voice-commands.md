@@ -42,7 +42,7 @@ The request must hold one whole number. The number can be in words, for example 
 
 The skill speaks one event of that year, picked at random. The answer starts with the day and month of the event, then the year and a colon, then the event. Births and deaths are not part of this answer.
 
-For a year before Christ, add one of the words of the `year_bc.voc` file of your language. `kab` has no such file, so no word in a Kabyle request marks a year before Christ. These are the English words:
+For a year before Christ, add one of the words of the `year_bc.voc` file of your language. `kab` has no such file, so no word in a Kabyle request marks a year before Christ. [Issue #189](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/issues/189) tracks this limit. These are the English words:
 
 | Word before Christ |
 | --- |
@@ -58,7 +58,7 @@ A request that gives no single whole number, such as a request with a fraction, 
 
 After an answer about the events, births or deaths of a day, say "tell me more". The skill reads another line of the same day. It gives the year and the text, without the day and month.
 
-- A follow-up does not repeat a line of an earlier follow-up. It can repeat the line of the first answer.
+- A follow-up does not repeat a line of an earlier follow-up. It can repeat the line of the first answer. [Issue #188](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/issues/188) tracks this repeat.
 - The follow-up stays open for 3 turns after the answer about the day. A follow-up uses one turn and does not reset the count.
 - An answer about a year does not open a follow-up.
 
