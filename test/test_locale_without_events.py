@@ -99,12 +99,13 @@ def test_a_language_with_no_locale_gets_no_event(monkeypatch, handler, dialog):
 
 @pytest.mark.parametrize("lang, spoken_day", [("de-DE", "zehnter Oktober, "), ("en-US", "october tenth, ")])
 def test_a_locale_with_events_reads_its_own(monkeypatch, lang, spoken_day):
-    events = [line.split(" - ", 1)[1] for line in _lines(lang, DAY)]
+    # the renderer writes a double or a narrow space as one space
+    events = tuple(" ".join(line.split(" - ", 1)[1].split()) for line in _lines(lang, DAY))
     answer, session = _spoken(monkeypatch, TodayInHistory.handle_today_in_history_intent, lang)
     assert answer.startswith(spoken_day)
-    assert any(answer.endswith(event) for event in events)
+    assert " ".join(answer.split()).endswith(events)
     session.set_intent_context.assert_called_once_with(
         "prev_dialog", {"value": DAY, "seen": []}, scope="shared", turns_remaining=3)
 
     more, _ = _spoken(monkeypatch, TodayInHistory.handle_tell_me_more_intent, lang)
-    assert any(more.endswith(event) for event in events)
+    assert " ".join(more.split()).endswith(events)
