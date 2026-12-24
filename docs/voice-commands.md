@@ -42,7 +42,7 @@ The request must hold one whole number. The number can be in words, for example 
 
 The skill speaks one event of that year, picked at random. The answer starts with the day and month of the event, then the year and a colon, then the event. Births and deaths are not part of this answer.
 
-For a year before Christ, add one of the words of the `year_bc.voc` file of your language. These are the English words:
+For a year before Christ, add one of the words of the `year_bc.voc` file of your language. `kab` has no such file, so no word in a Kabyle request marks a year before Christ. These are the English words:
 
 | Word before Christ |
 | --- |

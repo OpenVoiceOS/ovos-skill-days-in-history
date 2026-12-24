@@ -51,4 +51,4 @@ The historical data comes from [muffinista/really-simple-history-api](https://gi
 
 ## License
 
-The code has the Apache 2.0 license. See [LICENSE](LICENSE). The historical data has the CC BY-SA 3.0 license, the license that Wikipedia uses for its data.
+The code has the Apache 2.0 license. See [LICENSE](LICENSE). The historical data has the CC BY-SA 3.0 license.

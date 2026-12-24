@@ -32,7 +32,7 @@ python3 docs/check_examples.py
 - `.github/workflows/build-tests.yml` builds the package and runs `pytest` on `test`.
 - `.github/workflows/ovoscope.yml` runs `test/end2end/` and requires the Adapt pipeline.
 - `.github/workflows/lint.yml` runs `ruff check`.
-- `.github/workflows/skill-check.yml` fails when `en-US` files are missing.
+- `.github/workflows/skill-check.yml` fails when the `locale/en-US` directory is missing, or when `ovos-spec-lint` reports an error in `locale/`.
 
 ## Rules that tests enforce
 

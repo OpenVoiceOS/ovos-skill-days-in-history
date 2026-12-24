@@ -22,7 +22,7 @@ locale/<lang>/day_<day>_month_<month>_events.dialog
 
 A language with its own data has all 1098 files. The `en-US` files are the source, and the other languages are translations of them. `fa-IR`, `kab`, `oc-FR`, `pl-PL` and `ru-RU` have no day files.
 
-A line that starts with `# unvouched` marks machine-written text that no speaker has checked.
+A day file that starts with `# machine translation from en-US, unvouched` holds machine-written text that no speaker has checked. Some `.voc` files start with the same comment. In the `.intent` files and the other `.dialog` files, a comment that starts with `# unvouched` marks such text.
 
 ## Format of a line
 
@@ -30,7 +30,7 @@ An `en-US` line has the year, then ` - `, then the text. Some translated lines h
 
 The skill speaks the year in words. For example, in `en-US`, the line `44 BC - event` becomes "forty four b.c. - event". The line `44 AD - event` becomes "forty four - event".
 
-The year stays in digits when the line does not have exactly one ` - `. [Issue #182](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/issues/182) tracks this limit.
+In an answer about a day and in the follow-up, the year stays in digits when the line does not have exactly one ` - `. In an answer about a year, the year stays in digits only when the text of the event has another ` - `. [Issue #182](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/issues/182) tracks this limit.
 
 For the first answer about a day in the language of the request, the skill reads a line as a dialog template. In a template, `(a|b)` is a choice and `[a]` is optional. When a line is not a valid template, the skill logs a warning and speaks a line of the same file as written. The year answer and the follow-up do not read a line as a template.
 
