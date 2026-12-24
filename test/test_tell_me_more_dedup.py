@@ -29,7 +29,6 @@ def _fake_skill(dialog_file):
     fake.find_resource = MagicMock(return_value=str(dialog_file))
     fake.pronounce_year = TodayInHistory.pronounce_year
     fake._dialog_lines = lambda dialog, lang=None: TodayInHistory._dialog_lines(fake, dialog, lang)
-    fake._data_lang = lambda: fake.lang
     return fake
 
 

@@ -19,7 +19,6 @@ def _speak_event(lang, month, day, year=1492):
         lang=lang,
         _get_year=lambda message: year,
         _events_by_year=lambda: {year: [(month, day, f"{year} - the event")]},
-        _data_lang=lambda: lang,
         pronounce_year=TodayInHistory.pronounce_year,
         speak=spoken.append,
         voc_match=lambda *args, **kwargs: False,

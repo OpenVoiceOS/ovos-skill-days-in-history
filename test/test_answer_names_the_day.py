@@ -30,9 +30,7 @@ def _answer(monkeypatch, handler, lang, date):
         get_date=lambda message: date,
         speak=spoken.append,
         pronounce_year=TodayInHistory.pronounce_year,
-        _data_lang=lambda: lang,
         _day_dialog_exists=lambda dialog: True,
-        _dialog_lines=lambda dialog, lang: [LINE],
         _speak_dialog_safe=lambda dialog, render_callback: spoken.append(render_callback(LINE, lang)),
     )
     handler(fake, MagicMock())
