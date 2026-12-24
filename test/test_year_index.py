@@ -24,7 +24,7 @@ def _index(lang):
                 if line.strip() and not line.startswith("#")] if path.exists() else []
 
     fake = SimpleNamespace(_year_index={}, _data_lang=lambda: lang, _dialog_lines=dialog_lines,
-                           _era_pattern=TodayInHistory._era_pattern)
+                           _line_start=TodayInHistory._line_start)
     return TodayInHistory._events_by_year(fake)
 
 

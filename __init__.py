@@ -40,6 +40,7 @@ class TodayInHistory(OVOSSkill):
     # {lang: {year: [(month, day, line)]}}, built from the day_*_events dialogs on first use
     _year_index = {}
     _era_re = None
+    _line_re = None
 
     @classproperty
     def runtime_requirements(self):
@@ -160,29 +161,36 @@ class TodayInHistory(OVOSSkill):
 
     @classmethod
     def pronounce_year(cls, dialog: str, lang: str) -> str:
-        """Format year pronunciation in dialog text.
-        
-        Args:
-            dialog: Dialog text containing year in format "YEAR - text" or "YEAR ERA - text",
-                where ERA is a before-Christ mark of a shipped locale
-            lang: Language code for pronunciation
-            
-        Returns:
-            str: Formatted dialog text with properly pronounced year
-        """
+        """Put the year that starts an event line in words: "44 a.C. – text" gives
+        "quarenta e quatro a.C. - text". A line with no such year stays as it is."""
+        match = cls._line_start().match(dialog)
+        # with no dash or colon, a small letter shows a date or a sentence:
+        # "4 de març", "1942 patenterar Henry Ford"
+        if not match or not (match["separator"].strip() or match["text"][0].isupper()):
+            return dialog
         try:
-            year, utt = dialog.split(" - ")  # this is how .dialog files are formatted
-            number, *mark = year.split(maxsplit=1)
-            bc = bool(mark) and re.fullmatch(cls._era_pattern(), mark[0], re.IGNORECASE) is not None
-            if bc or len(year.split()) == 2:
-                year = number
-            if year.isdigit():
-                dt = datetime.datetime(year=int(year), day=1, month=1)
-                return f"{nice_year(dt, lang=lang, bc=bc)} - {utt}"
+            year = nice_year(datetime.datetime(int(match["year"]), 1, 1), lang=lang, bc=bool(match["era"]))
         except Exception as e:
-            LOG.error(f"Failed to parse year from dialog: {dialog} - {str(e)}")
-        return dialog
-        
+            LOG.error(f"Failed to pronounce the year of dialog: {dialog} - {e}")
+            return dialog
+        return f"{year} - {match['text']}"
+
+    @classmethod
+    def _line_start(cls) -> re.Pattern:
+        """Regex for the year, the era and the first separator of an event line.
+
+        The translations of the data write "1945 - text", "1945 – text",
+        "1945 — text", "1945: text" or "1945 text". One more word is legal
+        before a dash: "33 AD - text", "1689 batizado - text". Text after the
+        first separator is never split.
+        """
+        if cls._line_re is None:
+            cls._line_re = re.compile(
+                rf"(?P<year>\d{{1,4}})(?:\s+(?:(?P<era>{cls._era_pattern()})(?![^\W\d_])|\S+(?=\s+-\s)))?"
+                r"(?:\s*\[\d+\])?(?P<separator>[\s\u200b]*[-\u2013\u2014\u2500:][\s\u200b]*|\s+)(?P<text>\S.*)",
+                re.IGNORECASE)
+        return cls._line_re
+
     @classmethod
     def _era_pattern(cls) -> str:
         """Regex for the before-Christ abbreviations of the shipped locales.
@@ -207,19 +215,16 @@ class TodayInHistory(OVOSSkill):
         """{year: [(month, day, "YEAR - text")]}, a year before Christ as a negative number."""
         lang = self._data_lang()
         if lang not in self._year_index:
-            line_start = re.compile(
-                rf"(\d{{1,4}})(?:\s+(?P<era>{self._era_pattern()})(?![^\W\d_]))?(?:\s*\[\d+\])?"
-                r"(?:\s*[-\u2013:]\s*|\s+)(?P<text>.+)", re.IGNORECASE)
             index = {}
             for month in range(1, 13):
                 for day in range(1, 32):
                     for line in self._dialog_lines(f"day_{day}_month_{month}_events", lang):
-                        match = line_start.match(line)
+                        match = self._line_start().match(line)
                         if match:
-                            number = int(match.group(1))
-                            era = " BC" if match.group("era") else ""
+                            number = int(match["year"])
+                            era = " BC" if match["era"] else ""
                             year = -number if era else number
-                            index.setdefault(year, []).append((month, day, f"{number}{era} - {match.group('text')}"))
+                            index.setdefault(year, []).append((month, day, f"{number}{era} - {match['text']}"))
             self._year_index[lang] = index
         return self._year_index[lang]
 
