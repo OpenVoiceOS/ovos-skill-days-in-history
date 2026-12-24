@@ -47,9 +47,7 @@ The skill keeps the list in memory for each language.
 
 ## Which language the skill reads
 
-For events of a day, events of a year and the follow-up, the skill reads the files of the request's language. When that language has no day files, it reads the `en-US` files.
-
-For births and deaths of a day, the skill reads the files of the request's language only.
+The skill reads the day files of the request's language only. When that language has no day files, the skill says in the same language that it knows no event.
 
 ## Tests that guard the data
 

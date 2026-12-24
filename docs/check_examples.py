@@ -131,12 +131,12 @@ check("sentences", [r[0] for r in leader_rows] == [l for l in LEADERS if l in sh
 
 # the language table
 def support(lang):
-    own = "own" if has(lang, "day_1_month_1_events.dialog") else "en-US"
+    own = "own" if has(lang, "day_1_month_1_events.dialog") else "no data"
     day = own if has(lang, "today_in_history.intent") else "no"
     if not (has(lang, "births_in_history.intent") and has(lang, "deaths_in_history.intent")):
         people = "no"
     else:
-        people = "own" if has(lang, "day_1_month_1_births.dialog") else "unknown date"
+        people = "own" if has(lang, "day_1_month_1_births.dialog") else "no data"
     year = own if has(lang, "year_in_history.intent") else "no"
     follow = "yes" if has(lang, "tell_me_more_intent.intent") else "no"
     return [day, people, year, follow]

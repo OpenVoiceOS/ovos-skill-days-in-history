@@ -62,19 +62,19 @@ After an answer about the events, births or deaths of a day, say "tell me more".
 - The follow-up stays open for 3 turns after the answer about the day. A follow-up uses one turn and does not reset the count.
 - An answer about a year does not open a follow-up.
 
-The state is the intent context entry `prev_dialog` of the session, with the shared scope. [Issue #178](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/issues/178) tracks the shared scope.
+The state is an intent context entry of the session, `<skill_id>:prev_dialog`. It is private to the skill: an entry of another skill does not open the follow-up.
 
 ## When there is no answer
 
 | Situation | Dialog file | English text |
 | --- | --- | --- |
-| The data has no event of the year, or the request holds no single whole year | `no_events_for_year` | "I don't know about anything that happened in this year" |
-| Births or deaths in a language that has the intent and no day files | `unknown_date` | "I don't know about anything that happened in this date" |
+| The language has no event of the year, or the request holds no single whole year | `no_events_for_year` | "I don't know about anything that happened in this year" |
+| A request about a day in a language that has the intent and no day files | `unknown_date` | "I don't know about anything that happened in this date" |
 | No line remains for a follow-up | `thats_all` | "That's all the information I can find." |
 
 ## Languages
 
-In this table, `own` means that the answer is in the language of the request. `en-US` means that the request works and the event is in English. `unknown date` means that the request matches and the skill has no data to answer it. `no` means that the skill has no intent for it.
+In this table, `own` means that the answer is in the language of the request. `no data` means that the request matches and the skill has no data to answer it. `no` means that the skill has no intent for it.
 
 | Language | Events of a day | Births and deaths of a day | Events of a year | Follow-up |
 | --- | --- | --- | --- | --- |
@@ -86,7 +86,7 @@ In this table, `own` means that the answer is in the language of the request. `e
 | de-DE | own | own | own | yes |
 | nl-NL | own | own | own | yes |
 | da-DK | own | own | own | yes |
-| kab | en-US | unknown date | en-US | yes |
+| kab | no data | no data | no data | yes |
 | hi-IN | no | no | no | no |
 | bn-IN | no | no | no | no |
 | mwr | no | no | no | no |
@@ -94,11 +94,11 @@ In this table, `own` means that the answer is in the language of the request. `e
 | en-US | own | own | own | yes |
 | es-ES | own | own | own | yes |
 | eu-ES | own | own | own | yes |
-| fa-IR | en-US | no | en-US | no |
+| fa-IR | no data | no | no data | no |
 | gl-ES | own | own | own | yes |
-| oc-FR | en-US | no | en-US | no |
-| pl-PL | en-US | no | en-US | no |
-| ru-RU | en-US | no | en-US | no |
+| oc-FR | no data | no | no data | no |
+| pl-PL | no data | no | no data | no |
+| ru-RU | no data | no | no data | no |
 | sv-SE | own | own | own | yes |
 
 Here is one sentence for each of the first nine languages in the table:
