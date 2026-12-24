@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.8a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.8a1) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.7a1...0.10.8a1)
+
+**Merged pull requests:**
+
+- fix: speak the year of an event line for each separator of the data [\#183](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/183) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.10.7a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.7a1) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.6a1...0.10.7a1)
@@ -348,10 +356,6 @@
 ## [0.3.16a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.16a2) (2026-08-13)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.16a1...0.3.16a2)
-
-**Merged pull requests:**
-
-- test: drop parked xfails now that adapt\#66/core\#857 landed [\#73](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/73) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.3.16a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.16a1) (2026-08-13)
 
