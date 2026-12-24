@@ -91,8 +91,8 @@ def test_tell_me_more_after_a_language_switch_gets_thats_all(monkeypatch, lang):
     (TodayInHistory.handle_tell_me_more_intent, "thats_all"),
 ], ids=["day", "year", "more"])
 def test_a_language_with_no_locale_gets_no_event(monkeypatch, handler, dialog):
-    """The renderer has no text for the language and returns the dialog name."""
-    assert _Skill(NO_LOCALE).dialog_renderer.render(dialog, {}) == dialog
+    """There is no renderer for the language, and speak_dialog speaks the dialog name."""
+    assert _Skill(NO_LOCALE).dialog_renderer is None
     answer, _ = _spoken(monkeypatch, handler, NO_LOCALE)
     assert answer == dialog
 
