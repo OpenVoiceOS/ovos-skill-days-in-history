@@ -80,6 +80,17 @@ def test_a_year_question_gets_no_events_for_year(monkeypatch, lang):
     assert answer in _lines(lang, "no_events_for_year")
 
 
+def test_a_year_question_logs_one_line_for_a_locale_without_events(monkeypatch):
+    """find_resource logs an error for each file that it does not find."""
+    log = MagicMock()
+    monkeypatch.setattr(skill_module, "LOG", log)
+    monkeypatch.setattr(_Skill, "log", log)
+    monkeypatch.setattr(TodayInHistory, "_year_index", {})
+    for _ in range(2):
+        _spoken(monkeypatch, TodayInHistory.handle_year_in_history_intent, "kab")
+    assert [call[0] for call in log.method_calls] == ["warning"]
+
+
 @pytest.mark.parametrize("lang", WITHOUT_EVENTS)
 def test_tell_me_more_after_a_language_switch_gets_thats_all(monkeypatch, lang):
     """The day was read in another language, so the context names a day dialog."""
