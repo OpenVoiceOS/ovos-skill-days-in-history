@@ -22,21 +22,28 @@ locale/<lang>/day_<day>_month_<month>_events.dialog
 
 A language with its own data has all 1098 files. The `en-US` files are the source, and the other languages are translations of them. `fa-IR`, `kab`, `oc-FR`, `pl-PL` and `ru-RU` have no day files.
 
-A day file that starts with `# machine translation from en-US, unvouched` holds machine-written text that no speaker has checked. Some `.voc` files start with the same comment. In the `.intent` files and the other `.dialog` files, a comment that starts with `# unvouched` marks such text.
+A day file that starts with `# machine translation from en-US, unvouched` holds machine-written text that no speaker has checked. Some `.voc` files and `locale/kab/thats_all.dialog` start with the same comment. In the `.intent` files and the other `.dialog` files, a comment that starts with `# unvouched` marks such text.
 
 ## Format of a line
 
-An `en-US` line has the year, then ` - `, then the text. Some translated lines have another separator after the year. A year before Christ has a mark after the number, for example `44 BC`. Some `en-US` lines have no year, and the skill does not change them.
+An `en-US` line has the year, then ` - `, then the text. Some translated lines have another dash, a colon or only a space after the year. A year before Christ has a mark after the number, for example `44 BC`. Some `en-US` lines have no year, and the skill does not change them.
 
-The skill speaks the year in words. For example, in `en-US`, the line `44 BC - event` becomes "forty four b.c. - event". The line `44 AD - event` becomes "forty four - event".
+The skill speaks the year in words. For example, in `en-US`, the line `44 BC - event` becomes "forty four b.c. - event". The line `44 AD - event` becomes "forty four - event". One other word can stand between the year and ` - `, such as `AD`, and the skill does not speak it. The skill does not change the text after the separator.
 
-In an answer about a day and in the follow-up, the year stays in digits when the line does not have exactly one ` - `. In an answer about a year, the year stays in digits only when the text of the event has another ` - `. [Issue #182](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/issues/182) tracks this limit.
+In an answer about a day and in the follow-up, a line stays as it is in these cases:
 
-For the first answer about a day in the language of the request, the skill reads a line as a dialog template. In a template, `(a|b)` is a choice and `[a]` is optional. When a line is not a valid template, the skill logs a warning and speaks a line of the same file as written. The year answer and the follow-up do not read a line as a template.
+- No separator follows the first number, as in `690s - ...` or `214/15 - ...`.
+- Only a space follows the first number, and the next word does not start with a capital letter, as in `452 or 453 - ...`. A mark before Christ and one other word before ` - ` are not this case.
+
+For the first answer about a day in the language of the request, the skill reads a line as a dialog template. In a template, `(a|b)` is a choice and `[a]` is optional. When a line is not a valid template, the skill logs a warning. It then picks a line of the same file at random and does not expand the brackets of that line. The skill puts the day and month before this line and reads its year as for other lines. The year answer and the follow-up do not read a line as a template.
 
 ## The year index
 
-The skill builds a list of events by year at the first question about a year. It reads the `events` files only. It takes the lines that start with a year of 1 to 4 digits, with an optional mark before Christ. A dash, a colon or a space can follow the year. The skill keeps the list in memory for each language.
+The skill builds a list of events by year at the first question about a year. It reads the `events` files only. It takes the lines that start with a year of 1 to 4 digits, with an optional mark before Christ. A dash, a colon or a space can follow the year. An answer about a year has the year in words.
+
+The index takes the first number of a line as the year, also when the line starts with a range or a date. For example, the `en-US` line `452 or 453 - ...` answers for the year 452.
+
+The skill keeps the list in memory for each language.
 
 ## Which language the skill reads
 

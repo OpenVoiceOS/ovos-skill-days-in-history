@@ -43,6 +43,7 @@ python3 docs/check_examples.py
 - `fa-IR`, `kab`, `oc-FR`, `pl-PL` and `ru-RU` are the languages without day files. Update the lists in the tests when one of them gets data.
 - Each language has `notfound`, `searching`, `thats_all` and `unknown_date`, and `searching` keeps `{day}` (`test_general_dialogs_per_locale.py`).
 - The skill knows each mark before Christ in the data (`test_era_marks.py`).
+- The skill speaks the year for each separator of the data and does not change the text after it (`test_year_separators.py`).
 - Each language with intent files has a golden utterance file (`test/end2end/test_golden_utterances.py`).
 
 ## Facts that the code does not show
