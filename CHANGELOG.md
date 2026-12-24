@@ -1,8 +1,20 @@
 # Changelog
 
+## [0.10.10a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.10a1) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.9a1...0.10.10a1)
+
+**Merged pull requests:**
+
+- fix: keep the tell-me-more state in a private context entry [\#179](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/179) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.10.9a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.9a1) (2026-12-24)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.8a1...0.10.9a1)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.8a2...0.10.9a1)
+
+## [0.10.8a2](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.10.8a2) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.10.8a1...0.10.8a2)
 
 **Merged pull requests:**
 
@@ -326,17 +338,9 @@
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.17a1...0.3.17a2)
 
-**Merged pull requests:**
-
-- translate\(es-ES\): restore forgotten days-in-history locale [\#80](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/80) ([JarbasAl](https://github.com/JarbasAl))
-
 ## [0.3.17a1](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.17a1) (2026-09-11)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/compare/0.3.16a5...0.3.17a1)
-
-**Merged pull requests:**
-
-- fix\(da-DK\): restore {day} placeholder, add missing date-specific intent templates [\#81](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/pull/81) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.3.16a5](https://github.com/OpenVoiceOS/ovos-skill-days-in-history/tree/0.3.16a5) (2026-09-08)
 
