@@ -16,18 +16,18 @@ NO_ERA = {"batizado", "provável", "estimado", "os", "ns", "ac provável",
 
 
 @pytest.mark.parametrize("lang, mark, spoken", [
-    ("en-US", "BC", "forty four b.c."),
-    ("en-US", "BCE", "forty four b.c."),
-    ("ca-ES", "aC", "quaranta-quatre a.C."),
-    ("da-DK", "f.Kr.", "fire og fyrre f.kr."),
-    ("da-DK", "fvt", "fire og fyrre f.kr."),
-    ("it-IT", "a.C.", "quarantaquattro a.C."),
-    ("it-IT", "aC", "quarantaquattro a.C."),
-    ("nl-NL", "V.CHR.", "vierenveertig v.Chr."),
-    ("pt-BR", "a.C.", "quarenta e quatro a.C."),
-    ("pt-PT", "AC", "quarenta e quatro a.C."),
-    ("pt-PT", "AEC", "quarenta e quatro a.C."),
-    ("de-DE", "v. Chr.", "vierundvierzig v.d.Z."),
+    ("en-US", "BC", "forty-four before Christ"),
+    ("en-US", "BCE", "forty-four before Christ"),
+    ("ca-ES", "aC", "quaranta-quatre abans de Crist"),
+    ("da-DK", "f.Kr.", "fireogfyrre før Kristus"),
+    ("da-DK", "fvt", "fireogfyrre før Kristus"),
+    ("it-IT", "a.C.", "quarantaquattro avanti Cristo"),
+    ("it-IT", "aC", "quarantaquattro avanti Cristo"),
+    ("nl-NL", "V.CHR.", "vierenveertig voor Christus"),
+    ("pt-BR", "a.C.", "quarenta e quatro antes de Cristo"),
+    ("pt-PT", "AC", "quarenta e quatro antes de Cristo"),
+    ("pt-PT", "AEC", "quarenta e quatro antes de Cristo"),
+    ("de-DE", "v. Chr.", "vierundvierzig vor Christus"),
     ("sv-SE", "f.Kr.", "fyrtiofyra före Kristus"),
 ])
 def test_the_era_is_spoken(lang, mark, spoken):
@@ -35,11 +35,15 @@ def test_the_era_is_spoken(lang, mark, spoken):
 
 
 @pytest.mark.parametrize("lang, mark, spoken", [
-    ("en-US", "AD", "forty four"), ("en-US", "CE", "forty four"),
-    ("pt-PT", "DC", "quarenta e quatro"), ("da-DK", "e.Kr.", "fire og fyrre"),
+    ("en-US", "AD", "forty-four"), ("en-US", "CE", "forty-four"),
+    ("pt-PT", "DC", "quarenta e quatro"), ("da-DK", "e.Kr.", "fireogfyrre"),
 ])
 def test_a_year_after_christ_has_no_era(lang, mark, spoken):
     assert TodayInHistory.pronounce_year(f"44 {mark} - event", lang) == f"{spoken} - event"
+
+
+def test_a_language_with_no_era_word_keeps_the_mark():
+    assert TodayInHistory.pronounce_year("44 BC - event", "kab") == "44 BC - event"
 
 
 def test_every_mark_of_the_event_data_is_known():

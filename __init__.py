@@ -7,9 +7,10 @@ import re
 from fractions import Fraction
 from typing import Callable, Optional
 
+from chronologia import extract_timespan
+from chronologia.spoken import spoken_date, spoken_year
 from numtag import Reason, tag_numbers
 from ovos_bus_client.session import SessionManager
-from ovos_date_parser import extract_datetime, nice_date, nice_year
 from ovos_spec_tools import MalformedTemplate
 from ovos_utils import classproperty
 from ovos_utils.log import LOG
@@ -20,20 +21,10 @@ from ovos_workshop.resource_files import locate_lang_directories
 from ovos_workshop.skills.ovos import OVOSSkill
 
 
-def spoken_day(month: int, day: int, lang: str) -> str:
-    """The day and month in words, for example "december twenty-second"."""
-    # nice_date drops the year when `now` shares it and says "today",
-    # "tomorrow" or "yesterday" for a neighbouring day, so `now` sits in the
-    # same year, six months away and at least two days apart from the day.
-    # 2000 is a leap year, so 29 February exists.
-    now = datetime.datetime(2000, (month + 5) % 12 + 1, 1 if day > 3 else 15)
-    return nice_date(datetime.datetime(2000, month, day), lang=lang, now=now, include_weekday=False)
-
-
 def dated_event(date: datetime.date) -> Callable[[str, str], str]:
     """Render callback that puts the day and month of `date` before an event line."""
     def render(line: str, lang: str) -> str:
-        return f"{spoken_day(date.month, date.day, lang)}, {TodayInHistory.pronounce_year(line, lang)}"
+        return f"{spoken_date(lang, day=date.day, month=date.month, standalone=True)}, {TodayInHistory.pronounce_year(line, lang)}"
     return render
 
 
@@ -60,7 +51,7 @@ class TodayInHistory(OVOSSkill):
     def get_date(self, message):
         utt = message.data.get("date") or message.data["utterance"]
         try:
-            date = extract_datetime(utt, lang=self.lang)[0]
+            date = extract_timespan(utt, self.lang, now_local()).span.start_datetime or now_local()
         except Exception as e:
             date = now_local()
             if message.data.get("date"):
@@ -163,7 +154,7 @@ class TodayInHistory(OVOSSkill):
         if not match or not (match["separator"].strip() or match["text"][0].isupper()):
             return dialog
         try:
-            year = nice_year(datetime.datetime(int(match["year"]), 1, 1), lang=lang, bc=bool(match["era"]))
+            year = spoken_year(lang, int(match["year"]), era="bc" if match["era"] else None)
         except Exception as e:
             LOG.error(f"Failed to pronounce the year of dialog: {dialog} - {e}")
             return dialog
@@ -259,7 +250,7 @@ class TodayInHistory(OVOSSkill):
             return
         month, day, line = random.choice(events)
         spoken = self.pronounce_year(line, self.lang).replace(" - ", ": ", 1)
-        self.speak(f"{spoken_day(month, day, self.lang)}, {spoken}")
+        self.speak(f"{spoken_date(self.lang, day=day, month=month, standalone=True)}, {spoken}")
 
     @intent_handler("births_in_history.intent")
     def handle_births_intent(self, message):
