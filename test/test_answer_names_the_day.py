@@ -41,8 +41,8 @@ def _answer(monkeypatch, handler, lang, date):
 
 @pytest.mark.parametrize("handler", HANDLERS.values(), ids=HANDLERS)
 @pytest.mark.parametrize("lang, month, day, spoken_day", [
-    ("en-US", 12, 22, "december twenty-second"),
-    ("en-US", 1, 1, "january first"),
+    ("en-US", 12, 22, "December twenty-second"),
+    ("en-US", 1, 1, "January first"),
     ("de-DE", 12, 22, "zweiundzwanzigster Dezember"),
     ("de-DE", 2, 29, "neunundzwanzigster Februar"),
     ("pt-PT", 1, 2, "dois de janeiro"),

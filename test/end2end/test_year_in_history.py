@@ -100,8 +100,8 @@ class TestYearInHistory(TestCase):
 
     def test_january_first_event_speaks_its_date_not_today(self):
         self.assertEqual({(1, 1)}, _days_of(1001))
-        self.assertTrue(self._ask("what happened in the year 1001").startswith("january first, "))
+        self.assertTrue(self._ask("what happened in the year 1001").startswith("January first, "))
 
     def test_january_event_speaks_its_month(self):
         self.assertEqual({(1, 12)}, _days_of(1528))
-        self.assertTrue(self._ask("what happened in the year 1528").startswith("january twelfth, "))
+        self.assertTrue(self._ask("what happened in the year 1528").startswith("January twelfth, "))

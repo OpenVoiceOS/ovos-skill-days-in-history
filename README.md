@@ -47,7 +47,7 @@ The skill has no settings. It uses the language of the session. "Today" is the d
 
 ## Credits
 
-The historical data comes from [muffinista/really-simple-history-api](https://github.com/muffinista/really-simple-history-api). It is also available from [history.muffinlabs.com](https://history.muffinlabs.com/). The skill does not query Wikipedia or the muffinlabs API. [ovos-date-parser](https://github.com/OpenVoiceOS/ovos-date-parser) reads the date of a request, and `numtag` reads a year in words.
+The historical data comes from [muffinista/really-simple-history-api](https://github.com/muffinista/really-simple-history-api). It is also available from [history.muffinlabs.com](https://history.muffinlabs.com/). The skill does not query Wikipedia or the muffinlabs API. [chronologia](https://github.com/TigreGotico/chronologia) reads the date of a request and speaks the dates of the answer, and `numtag` reads a year in words.
 
 ## License
 

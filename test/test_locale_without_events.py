@@ -110,7 +110,7 @@ def test_a_language_with_no_locale_gets_no_event(monkeypatch, handler, dialog):
     assert answer == dialog
 
 
-@pytest.mark.parametrize("lang, spoken_day", [("de-DE", "zehnter Oktober, "), ("en-US", "october tenth, ")])
+@pytest.mark.parametrize("lang, spoken_day", [("de-DE", "zehnter Oktober, "), ("en-US", "October tenth, ")])
 def test_a_locale_with_events_reads_its_own(monkeypatch, lang, spoken_day):
     # the renderer writes a double or a narrow space as one space
     events = tuple(" ".join(line.split(" - ", 1)[1].split()) for line in _lines(lang, DAY))

@@ -4,8 +4,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from chronologia.spoken import spoken_date
 from ovos_bus_client.message import Message
-from ovos_date_parser import nice_date
 
 from ovos_skill_days_in_history import TodayInHistory
 
@@ -29,10 +29,10 @@ def _speak_event(lang, month, day, year=1492):
 
 
 @pytest.mark.parametrize("lang, month, day, spoken_date", [
-    ("en-US", 1, 1, "january first"),
-    ("en-US", 1, 2, "january second"),
-    ("en-US", 1, 15, "january fifteenth"),
-    ("en-US", 12, 31, "december thirty-first"),
+    ("en-US", 1, 1, "January first"),
+    ("en-US", 1, 2, "January second"),
+    ("en-US", 1, 15, "January fifteenth"),
+    ("en-US", 12, 31, "December thirty-first"),
     ("de-DE", 1, 1, "erster Januar"),
     ("de-DE", 1, 2, "zweiter Januar"),
     ("de-DE", 1, 15, "fünfzehnter Januar"),
@@ -54,6 +54,5 @@ def test_event_date_in_every_locale_is_neither_relative_nor_missing_the_month(la
     assert january.split(",")[0] not in other_months, january
     event = datetime.datetime(1492, 1, day)
     for offset in (-1, 0, 1):
-        relative = nice_date(event, lang=lang, now=event + datetime.timedelta(days=offset),
-                             include_weekday=False)
+        relative = spoken_date(lang, day=day, month=1, year=1492, now=event + datetime.timedelta(days=offset))
         assert not january.startswith(f"{relative}, "), (january, relative)

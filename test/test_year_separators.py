@@ -9,11 +9,11 @@ FORMS = [
     ("sv-SE", "1961 - Leif Garretts födelsedag, skådespelare och TV - personlighet",
      "nittonhundrasextioett - Leif Garretts födelsedag, skådespelare och TV - personlighet"),
     ("en-US", "1977 - Star Wars: Episode IV - A New Hope, is released",
-     "nineteen seventy seven - Star Wars: Episode IV - A New Hope, is released"),
+     "nineteen seventy-seven - Star Wars: Episode IV - A New Hope, is released"),
     ("es-ES", "1982 - Muerte de Miguel Ydígoras Fuentes, 1958 - 1963",
      "mil novecientos ochenta y dos - Muerte de Miguel Ydígoras Fuentes, 1958 - 1963"),
     ("pt-BR", "685 a.C. - Período da Primavera e Outono: Batalha de Qianshi - fim",
-     "seiscentos e oitenta e cinco a.C. - Período da Primavera e Outono: Batalha de Qianshi - fim"),
+     "seiscentos e oitenta e cinco antes de Cristo - Período da Primavera e Outono: Batalha de Qianshi - fim"),
     # the other separators
     ("pt-PT", "1931 – Wiley Post e Harold Gatty", "mil novecentos e trinta e um - Wiley Post e Harold Gatty"),
     ("pt-PT", "1942 — Segunda Guerra Mundial: a zona livre",
@@ -24,7 +24,7 @@ FORMS = [
     ("sv-SE", "1891-Eppa Rixeys födelsedag", "artonhundranittioett - Eppa Rixeys födelsedag"),
     ("pt-BR", "2006 Morte de Betty Comden", "dois mil e seis - Morte de Betty Comden"),
     # a reference mark of the source after the era
-    ("en-US", "44 BC[2] - Event", "forty four b.c. - Event"),
+    ("en-US", "44 BC[2] - Event", "forty-four before Christ - Event"),
 ]
 
 
